@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { downloadRecord } from './recordExport'
 
 const books = [
@@ -40,7 +40,6 @@ const fresh = () => ({
 type RecordData = ReturnType<typeof fresh>
 const storageKey = 'annus-2026-record-v1'
 const replace = <T,>(items: T[], i: number, value: T) => items.map((item, index) => i === index ? value : item)
-const noMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const btnBase = 'inline-flex min-h-11 items-center justify-center gap-3 rounded-[3px] px-4 py-2.5 text-center text-sm font-semibold leading-snug transition-colors focus-visible:outline-seal disabled:cursor-not-allowed disabled:bg-[#ded5c5] disabled:text-soft'
 const buttonStyle = (kind: 'primary' | 'outline' | 'text') => `${btnBase} ${kind === 'primary' ? 'border border-ink bg-ink text-paper hover:bg-seal hover:border-seal' : kind === 'outline' ? 'border border-[#a99a81] bg-transparent text-ink hover:bg-deep' : 'text-soft underline decoration-[#a69880] underline-offset-4 hover:text-seal'}`
 function Button({ children, onClick, kind = 'outline', className = '', disabled = false }: {children: ReactNode; onClick: () => void; kind?: 'primary' | 'outline' | 'text'; className?: string; disabled?: boolean}) {
@@ -75,25 +74,6 @@ function Notebook({kind, chapter, folio, children, left}: {kind: 'loose' | 'boun
     </div>
   </article>
 }
-function Plank({className = ''}: {className?: string}) {
-  return <div aria-hidden="true" className={`relative z-10 h-[13px] rounded-b-[1px] border-t-2 border-[#f4e6ca] bg-[linear-gradient(180deg,#dbc7a4_0%,#bd9f77_85%,#91704e_100%),repeating-linear-gradient(0deg,transparent_0_2px,#72553c3b_2px_3px)] bg-blend-multiply shadow-[0_4px_7px_#42301d55] ${className}`}/>
-}
-function Spine({id, state = 'display', onClick, pulling = false}: {id: number; state?: 'display' | 'locked' | 'current' | 'done'; onClick?: () => void; pulling?: boolean}) {
-  const [roman, title, sub, color, text, , height] = books[id]
-  const style = {'--spine': color, '--book-ink': text, '--book-height': `calc(${height / 244} * var(--shelf-book))`, '--book-small': `calc(${height / 244} * var(--shelf-book))`, '--book-mini': `${Math.round(height * .56)}px`, width: state === 'display' ? undefined : `clamp(44px,${[13,11,12,14,12,11,14,12][id]}%,70px)`} as CSSProperties
-  const inner = <><span className="absolute inset-x-[2px] -top-[5px] h-[6px] origin-bottom border-y border-[#3c301f50] bg-[repeating-linear-gradient(0deg,#c1b49a_0_1px,#f8f1dc_1px_2px)] [transform:skewX(-36deg)]"/><span className="absolute inset-y-0 right-0 w-[3px] bg-black/23"/><span className="absolute inset-x-1 top-[6px] bottom-[22px] flex items-center justify-center gap-1 leading-none"><span className="whitespace-nowrap font-title text-[14px] font-extrabold tracking-[-.04em] [writing-mode:vertical-rl] md:text-[16px]">{title}</span>{state !== 'display' && <span className="hidden max-h-full overflow-hidden whitespace-nowrap text-[12px] [writing-mode:vertical-rl] md:block">{sub}</span>}</span><span className="absolute inset-x-[5px] bottom-[22px] border-t border-current opacity-45"/><span className="absolute inset-x-0 bottom-0.5 text-center font-latin text-[17px] font-bold leading-none md:text-[20px]">{roman}</span>{state === 'done' && <span className="absolute -top-2 right-2 h-6 w-2 bg-seal [clip-path:polygon(0_0,100%_0,100%_100%,50%_76%,0_100%)]"/>}</>
-  const base = `relative isolate min-w-0 shrink-0 rounded-t-[3px] border-x border-[#30251d46] bg-(--spine) bg-[linear-gradient(90deg,#0005_0%,#fff3_7%,transparent_17%,transparent_80%,#fff2_88%,#0005_100%),repeating-linear-gradient(0deg,#130d0a12_0px,transparent_1px,transparent_3px),repeating-linear-gradient(90deg,#fbf8ee12_0px,transparent_1px,transparent_3px)] text-(--book-ink) shadow-[inset_0_-4px_5px_#1d120f32,2px_2px_5px_#30251d40] transition-transform duration-300 motion-reduce:transform-none ${state === 'display' ? 'h-(--book-mini) w-[11.1%] sm:h-(--book-small)' : 'h-(--book-small) w-[clamp(44px,15%,87px)] md:h-(--book-height)'} ${pulling ? '-translate-y-16 scale-105' : state === 'current' ? '-translate-y-3 shadow-[2px_9px_8px_#30251d55] hover:-translate-y-5' : state === 'locked' ? 'saturate-[.68] brightness-[1.055] hover:-translate-y-1' : onClick ? 'hover:-translate-y-2' : ''}`
-  return onClick ? <button style={style} className={`${base} ${pulling ? 'z-20' : ''}`} onClick={onClick} aria-label={`${roman}권 ${title}${state === 'locked' ? ', 잠김' : state === 'done' ? ', 읽음' : ', 차례'}`}><span aria-hidden="true" className={`absolute inset-x-0 ${id % 3 === 0 ? 'bottom-0 h-[36%] bg-black/17' : id % 3 === 1 ? 'top-0 h-[23%] bg-[#fbefd92b]' : 'bottom-0 h-[24%] bg-[#fbefd937]'}`}/>{inner}<span aria-hidden="true" className="absolute inset-x-[4px] bottom-[2px] flex h-[19px] items-center justify-center gap-[2px] rounded-[1px] border border-[#bdaf93] bg-[#f5efd9] text-ink shadow-[0_1px_2px_#3b2f2c60]"><span className="font-latin text-[14px] leading-none font-bold">{roman}</span>{state === 'locked' && <Icon name="lock" size={9}/>}</span></button> : <div style={style} className={base}>{inner}</div>
-}
-const decorative = ['#ac9b7b','#dad1b6','#9caa9f','#b98a75','#536962','#c2ab85','#a3a8ae','#c3b6a2','#91837f','#7c8991','#d0c4a0','#978d6d','#ac928b','#749087','#c9ad8b','#e0d9c6','#aa9cab','#8b7767']
-function Filler({index}: {index: number}) {
-  const tile = (index * 7 + Math.floor(index / 12) * 3) % 18
-  const ratio = [.74,.86,.90,.81,.96,.78,.87,.90,.82,.74,.85,.77,.91][index % 13]
-  return <div aria-hidden="true" className="relative h-[calc(var(--book-ratio)*var(--shelf-book))] min-w-0 flex-1 rounded-t-[1px] border-x border-[#362c2355] shadow-[2px_1px_4px_#30251d37] after:pointer-events-none after:absolute after:inset-0 after:bg-[linear-gradient(90deg,#24180855,transparent_14%,transparent_83%,#24180861)]" style={{'--book-ratio': ratio, backgroundColor: decorative[tile], backgroundImage:`url("${import.meta.env.BASE_URL}book-spines.webp")`, backgroundSize:'600% 300%', backgroundPosition:`${(tile % 6) * 20}% ${Math.floor(tile / 6) * 50}%`, flexGrow:[.83,.56,1.42,.98,.67,1.65][index % 6]} as CSSProperties}>
-    <span className="absolute inset-x-0 -top-[4px] h-[5px] origin-bottom border-t border-[#6d5f4566] bg-[repeating-linear-gradient(0deg,#cbbb9b_0_1px,#f9f0d8_1px_2px)] [transform:skewX(-31deg)]"/>
-    {index % 4 !== 0 && <span className="absolute inset-x-[2px] bottom-[3px] h-[11px] rounded-[1px] border-y border-[#b5a789] bg-[#eee7cf]"><span className="absolute inset-x-0.5 top-1 h-[3px] bg-[repeating-linear-gradient(90deg,#8c7968_0_1px,transparent_1px_2px)] opacity-75"/></span>}
-  </div>
-}
 function Header({location, progress, onHome}: {location: string; progress: number; onHome: () => void}) {
   return <header className="relative z-10 border-b border-[#c9b99b70]"><div className="mx-auto flex min-h-11 max-w-[1080px] items-center justify-between gap-2 px-4 sm:min-h-14 sm:px-7"><button onClick={onHome} aria-label="한 해의 앞뒤 2026, 서가로" className="flex min-h-11 min-w-11 shrink-0 items-center gap-2 text-left focus-visible:outline-seal"><Icon name="shelf" size={19}/><span className="font-title text-sm font-extrabold sm:text-base">한 해의 앞뒤 <span className="font-latin text-[17px] font-bold text-seal">2026</span></span></button><span className="max-w-[52%] truncate text-right text-sm font-medium text-soft" title={location}>{location}</span></div><span aria-hidden="true" className="absolute bottom-[-1px] left-0 h-px bg-seal transition-[width]" style={{width: `${progress}%`}}/></header>
 }
@@ -105,7 +85,7 @@ function Intro({enter}: {enter: () => void}) {
       <figure className="relative col-start-1 row-start-1 min-w-0 bg-[#4e493d] md:aspect-[3/4] md:w-[min(100%,58svh)] md:justify-self-end md:border md:border-[#b9a98e] md:bg-paper md:p-2 md:shadow-[0_15px_40px_#4f3d2630]">
         {imageFailed ? <p className="absolute inset-x-5 top-[max(60px,env(safe-area-inset-top))] text-center text-sm text-paper md:text-ink">도서관 사진을 불러오지 못했어요.</p> : <img src={`${import.meta.env.BASE_URL}library-entry.webp`} width={387} height={516} alt="좁은 책장 사이로 작은 창과 햇빛이 보이는 도서관" onError={() => setImageFailed(true)} fetchPriority="high" className="absolute inset-0 size-full object-cover object-center md:static"/>}
       </figure>
-      <div className="z-10 col-start-1 row-start-1 mt-[14svh] w-[min(calc(100%_-_32px),330px)] self-center justify-self-center border border-[#fff7df] bg-[#fbf8eeed] px-5 py-4 text-ink shadow-[0_9px_26px_#20170f42] backdrop-blur-[5px] md:col-start-2 md:mt-0 md:w-full md:justify-self-start md:border-none md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none">
+      <div className="z-10 col-start-1 row-start-1 mt-[14svh] w-[min(calc(100%_-_32px),330px)] self-center justify-self-center border border-[#e4d5b8] bg-paper px-5 py-4 text-ink md:col-start-2 md:mt-0 md:w-full md:justify-self-start md:border-none md:bg-transparent md:p-0">
         <div className="flex items-center gap-2.5">
           <span className="font-latin text-[19px] leading-none font-semibold italic text-seal md:text-[24px]">Prologus</span>
           <span aria-hidden="true" className="h-px w-7 bg-[#a58451]"/>
@@ -116,29 +96,35 @@ function Intro({enter}: {enter: () => void}) {
     </div>
   </main>
 }
-const shelfRows = [
-  ['Pars Prima', 'Part 1 · 혼자 보는 기록', [null, null, 0, null, null, 1, null, null, 2, null, null, null]],
-  ['Pars Secunda', 'Part 2 · 나누는 기록', [null, 3, null, null, null, 4, null, null, null, 5, null, null]],
-  ['Finis', 'Part 2 · 방향과 내 카드', [null, null, 6, null, null, null, null, 7, null, null, null, null]],
+// Hit areas follow the centers and heights of the selected spines in the source image.
+const shelfSpines = [
+  [13.8, 6.4, 30.8], [32.7, 4.9, 30.8], [64.5, 5.1, 30.8],
+  [13.4, 39, 64.2], [36.3, 38, 64.2], [70.2, 39.4, 64.2],
+  [36.7, 70.4, 95.7], [72.2, 71.9, 95.7],
 ] as const
-function Shelf({data, pulling, select, notice}: {data: RecordData; pulling: number | null; select: (id: number) => void; notice: string}) {
-  return <main className="relative mx-auto w-full max-w-[648px] px-2 pt-1 pb-2 [--shelf-book:clamp(118px,18svh,172px)] sm:px-7 sm:pt-3 sm:pb-5 sm:[--shelf-book:clamp(142px,18svh,194px)]">
-    <div className="relative isolate rounded-t-[2px] border border-[#aa8c63] bg-[#d8c1a0] px-[9px] pt-[6px] pb-[7px] shadow-[0_16px_27px_-12px_#533c2a7d,inset_2px_1px_0_#f2dfbf,inset_-3px_0_0_#a17f56] sm:px-4">
-      <span aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[repeating-linear-gradient(91deg,transparent_0_3px,#8364441a_4px,transparent_5px_11px)]"/>
-      <div className="relative z-10 flex min-h-8 items-center justify-between gap-2 border-b border-[#af9169] bg-[linear-gradient(90deg,#ddc6a3,#edddc0_42%,#d6bb92)] px-2.5 sm:px-3.5">
-        <h1 className="font-title text-sm font-extrabold tracking-tight">2026년의 서가</h1>
-        <span className="text-xs font-semibold tracking-[.07em] text-[#5a4634]">열람실 01</span>
-      </div>
-      <div role="status" className={notice ? 'absolute inset-x-3 top-10 z-30 rounded-sm border border-rule bg-paper px-3 py-2 text-sm text-ink shadow-md' : 'sr-only'}>{notice}</div>
-      {shelfRows.map(([latin, label, row], shelf) => <section aria-label={label} key={latin} className="relative">
-        <div className="relative isolate flex h-[calc(var(--shelf-book)+15px)] items-end gap-px border-x border-[#987d5d] bg-[linear-gradient(177deg,#9c84683d,transparent_31%),linear-gradient(90deg,#5944316e,transparent_7%,transparent_86%,#614a335e),linear-gradient(133deg,#ede0c6_0%,#ede0c6_38%,#f5e7cd_38.5%,#e6d2af_61%,#c5aa84_61.6%,#d8c3a2_100%)] px-1 pr-[6.5%] shadow-[inset_0_8px_10px_-7px_#42301dcc] sm:gap-[2px] sm:pl-3">
-          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[16%] bg-[linear-gradient(180deg,#94755140,#cfb58c)]"/>
-          {row.map((id, i) => id === null ? <Filler key={i} index={i + shelf * 12}/> : <Spine key={i} id={id} state={id < data.finished ? 'done' : id === data.finished ? 'current' : 'locked'} onClick={() => select(id)} pulling={pulling === id}/>)}
-        </div>
-        <Plank/>
-        <span aria-hidden="true" className="pointer-events-none absolute right-1 bottom-0 z-10 border-x border-[#91724e7a] bg-[#eddec0] px-1.5 font-latin text-[12px] font-bold leading-[12px] text-[#503a27] tabular-nums">0{shelf+1}</span>
-      </section>)}
+function Shelf({data, select, notice}: {data: RecordData; select: (id: number) => void; notice: string}) {
+  const [imageFailed, setImageFailed] = useState(false)
+  const current = books[data.finished]
+  const status = (id: number) => id < data.finished ? '읽음' : id === data.finished ? '차례' : '잠김'
+  return <main className="relative mx-auto w-[calc(100%_-_24px)] max-w-[clamp(288px,calc((100svh_-_142px)*.6667),486px)] pt-1 pb-2 sm:pt-3">
+    <div className="flex min-h-9 items-center justify-between gap-2 pb-1.5">
+      <h1 className="shrink-0 font-title text-sm font-extrabold sm:text-base">2026년의 서가</h1>
+      <p className="text-right text-sm leading-snug text-soft">{current ? `${current[0]}권 · ${current[1]}` : '여덟 권 모두 읽음'}</p>
     </div>
+    <div role="status" className={notice ? 'pointer-events-none absolute inset-x-2 top-11 z-30 border border-rule bg-paper px-3 py-2 text-sm text-ink' : 'sr-only'}>{notice}</div>
+    {imageFailed ? <div className="border border-rule bg-paper p-3">
+      <p className="mb-2 text-sm text-soft">서가 이미지를 불러오지 못했어요. 아래 목록에서 책을 열 수 있어요.</p>
+      <ul className="divide-y divide-rule">{books.map(([roman, title], id) => <li key={roman}><button type="button" onClick={() => select(id)} className="flex min-h-11 w-full items-center justify-between gap-2 px-1 text-left text-sm"><span>{roman}권 · {title}</span><span className="shrink-0 text-soft">{status(id)}</span></button></li>)}</ul>
+    </div> : <figure className="relative isolate aspect-[2/3] border border-[#a38b6f] bg-[#baa17e] shadow-[0_9px_23px_#44342132]">
+      <img src={`${import.meta.env.BASE_URL}library-shelf.webp`} width={1024} height={1536} alt="색과 높이가 다른 도서관 책들이 빼곡히 놓인 나무 선반 세 단" onError={() => setImageFailed(true)} className="pointer-events-none absolute inset-0 size-full object-cover" />
+      {shelfSpines.map(([x, top, bottom], id) => {
+        const [roman, title] = books[id]
+        return <button key={roman} type="button" onClick={() => select(id)} aria-label={`${roman}권 ${title}, ${status(id)}`} aria-current={id === data.finished ? 'step' : undefined} style={{left: `${x}%`, top: `${top}%`, height: `${bottom - top}%`}} className="group absolute z-10 flex min-h-11 w-[max(44px,9%)] -translate-x-1/2 items-end justify-center pb-0.5 hover:z-20 focus-visible:z-20 focus-visible:outline-paper">
+          <span aria-hidden="true" className={`min-w-6 rounded-[1px] border px-0.5 py-px text-center font-latin text-[14px] leading-none font-bold ${id === data.finished ? 'border-paper bg-seal text-paper' : 'border-[#b5a385] bg-[#f7efd8] text-ink'} group-hover:border-paper group-hover:bg-ink group-hover:text-paper`}>{roman}</span>
+          <span aria-hidden="true" className={`pointer-events-none absolute bottom-7 ${x < 24 ? 'left-0' : 'left-1/2 -translate-x-1/2'} hidden w-max max-w-36 border border-rule bg-paper px-2 py-1 text-sm text-ink shadow-sm group-hover:block group-focus-visible:block`}>{title} · {status(id)}</span>
+        </button>
+      })}
+    </figure>}
   </main>
 }
 function Heading({latin, title, help, children}: {latin: string; title: string; help?: string; children?: ReactNode}) {
@@ -281,7 +267,6 @@ export default function App() {
   })
   const [view, setView] = useState<'intro' | 'shelf' | 'book'>('intro')
   const [book, setBook] = useState(0)
-  const [pulling, setPulling] = useState<number | null>(null)
   const [notice, setNotice] = useState('')
   const [saved, setSaved] = useState(true)
   const [back, setBack] = useState(false)
@@ -294,22 +279,16 @@ export default function App() {
   useEffect(() => {try {localStorage.setItem(storageKey, JSON.stringify(data)); setSaved(true)} catch {setSaved(false)}}, [data])
   const content = useRef<HTMLDivElement>(null)
   const firstRender = useRef(true)
-  const timer = useRef<number | undefined>(undefined)
-  useEffect(() => () => window.clearTimeout(timer.current), [])
   useEffect(() => {
     if (firstRender.current) {firstRender.current = false; return}
     window.scrollTo(0,0)
     content.current?.focus({preventScroll:true})
   }, [view, book, page])
-  const shelf = () => {window.clearTimeout(timer.current); setPulling(null); setNotice(''); setView('shelf'); if (!data.intro) change({intro:true})}
+  const shelf = () => {setNotice(''); setView('shelf'); if (!data.intro) change({intro:true})}
   function open(id: number, start = false) {
-    if (pulling !== null) return
     if (id > data.finished) {setNotice(`앞의 책을 먼저 읽어야 꺼낼 수 있어요. 지금은 ${data.finished + 1}권 차례예요.`); return}
-    const next = () => {
-      setData(d => ({...d, lastBook:id, visited:replace(d.visited,id,true), pages: start ? replace(d.pages,id,0) : d.pages, dealt: id === 1 && !d.picks.length && !d.dealt.length ? shuffleWords(d.memories) : d.dealt}))
-      setBook(id); setBack(false); setView('book'); setPulling(null); setNotice('')
-    }
-    if (view === 'shelf' && !noMotion()) {setPulling(id); timer.current = window.setTimeout(next, 300)} else next()
+    setData(d => ({...d, lastBook:id, visited:replace(d.visited,id,true), pages: start ? replace(d.pages,id,0) : d.pages, dealt: id === 1 && !d.picks.length && !d.dealt.length ? shuffleWords(d.memories) : d.dealt}))
+    setBook(id); setBack(false); setView('book'); setNotice('')
   }
   const goPage = (n: number) => change({pages:replace(data.pages,book,n)})
   const forward = () => {
@@ -342,10 +321,10 @@ export default function App() {
   return <div className={`flex min-h-svh flex-col ${view === 'intro' ? '' : 'bg-[radial-gradient(ellipse_at_50%_0%,#f6efdd55_0%,transparent_68%)] pt-[max(52px,env(safe-area-inset-top))] sm:pt-[env(safe-area-inset-top)]'}`}>
     {view === 'book' && <Header location={location} progress={(book + (page+1)/books[book][5]) * 12.5} onHome={shelf}/>}
     <div ref={content} tabIndex={-1} className="flex flex-1 flex-col focus:outline-none">
-      {view === 'intro' ? <Intro enter={shelf}/> : view === 'shelf' ? <Shelf data={data} pulling={pulling} select={open} notice={notice}/> : <main className={`mx-auto w-full flex-1 px-3 pt-4 pb-5 sm:px-6 sm:pt-7 ${book === 4 || book === 7 ? 'max-w-[1168px]' : spread ? 'max-w-[940px]' : 'max-w-[768px]'}`}>{book === 4 || book === 7 ? bookContent : <Notebook kind={book === 0 || book === 2 && page === 1 ? 'loose' : book === 2 ? 'letter' : 'bound'} chapter={books[book][1]} folio={`${String(page+1).padStart(2,'0')} / ${String(books[book][5]).padStart(2,'0')}`} left={notebookLeft}>{bookContent}</Notebook>}</main>}
+      {view === 'intro' ? <Intro enter={shelf}/> : view === 'shelf' ? <Shelf data={data} select={open} notice={notice}/> : <main className={`mx-auto w-full flex-1 px-3 pt-4 pb-5 sm:px-6 sm:pt-7 ${book === 4 || book === 7 ? 'max-w-[1168px]' : spread ? 'max-w-[940px]' : 'max-w-[768px]'}`}>{book === 4 || book === 7 ? bookContent : <Notebook kind={book === 0 || book === 2 && page === 1 ? 'loose' : book === 2 ? 'letter' : 'bound'} chapter={books[book][1]} folio={`${String(page+1).padStart(2,'0')} / ${String(books[book][5]).padStart(2,'0')}`} left={notebookLeft}>{bookContent}</Notebook>}</main>}
     </div>
     {view !== 'intro' && <footer className={`sticky bottom-0 z-20 bg-wall pb-[env(safe-area-inset-bottom)] ${view === 'book' ? 'border-t border-rule shadow-[0_-4px_15px_#30251d0c]' : ''}`}><div className={`mx-auto flex min-h-[54px] items-center gap-2 px-3 py-1.5 sm:px-6 ${view === 'shelf' ? 'max-w-[660px] justify-between' : 'max-w-[940px] justify-between'}`}>
-      {view === 'shelf' ? <><button type="button" onClick={() => setView('intro')} aria-label="이 기록실 소개 다시 보기" title="기록실 소개" className="grid size-11 shrink-0 place-items-center rounded-full bg-paper/65 text-ink"><Icon name="book" size={19}/></button><p className="text-center text-sm leading-tight text-soft">{saved ? <><span className="hidden sm:inline">이 브라우저에 </span>저장됨</> : '저장할 수 없어요'}<span className="block font-latin text-base leading-none font-semibold tabular-nums">{data.finished} / 8</span></p><Button kind="primary" disabled={pulling !== null} onClick={() => open(shelfTarget)}>{shelfButton}<Icon name="arrow" size={15}/></Button></> : <><Button onClick={() => page ? goPage(page-1) : shelf()}><Icon name="back" size={15}/>{page ? '이전' : '서가로'}</Button><Button kind="primary" onClick={forward}>{book === 2 && page === 2 && !data.sealed ? '봉투에 담기' : last ? '책 덮기' : '다음'}<Icon name="arrow" size={15}/></Button></>}
+      {view === 'shelf' ? <><button type="button" onClick={() => setView('intro')} aria-label="이 기록실 소개 다시 보기" title="기록실 소개" className="grid size-11 shrink-0 place-items-center rounded-full bg-paper/65 text-ink"><Icon name="book" size={19}/></button><p className="text-center text-sm leading-tight text-soft">{saved ? <><span className="hidden sm:inline">이 브라우저에 </span>저장됨</> : '저장할 수 없어요'}<span className="block font-latin text-base leading-none font-semibold tabular-nums">{data.finished} / 8</span></p><Button kind="primary" onClick={() => open(shelfTarget)}>{shelfButton}<Icon name="arrow" size={15}/></Button></> : <><Button onClick={() => page ? goPage(page-1) : shelf()}><Icon name="back" size={15}/>{page ? '이전' : '서가로'}</Button><Button kind="primary" onClick={forward}>{book === 2 && page === 2 && !data.sealed ? '봉투에 담기' : last ? '책 덮기' : '다음'}<Icon name="arrow" size={15}/></Button></>}
     </div></footer>}
     {memo !== null && <Modal title={`${age(memo)}세의 메모`} close={() => setMemo(null)}><textarea autoFocus aria-label={`${age(memo)}세의 메모`} rows={4} className={fieldClass} value={draft} onChange={e => setDraft(e.target.value)}/><div className="mt-3 flex flex-wrap justify-end gap-2">{data.notes[memo] && <Button kind="text" onClick={() => {change({notes:replace(data.notes,memo,'')}); setMemo(null)}}>메모 삭제</Button>}<Button onClick={() => setMemo(null)}>취소</Button><Button kind="primary" onClick={() => {change({notes:replace(data.notes,memo,draft)}); setMemo(null)}}>저장</Button></div></Modal>}
     {confirm && <Modal title={confirm === 'reset' ? '전체 기록을 초기화할까요?' : '선을 다시 그릴까요?'} close={() => setConfirm(null)}><p className="text-sm leading-relaxed text-soft">{confirm === 'reset' ? '이 브라우저에 저장된 답과 진행 상태가 모두 지워져요. 이 작업은 되돌릴 수 없어요.' : '모든 점을 가운데로 돌려요. 나이별 메모는 그대로 남아요.'}</p><div className="mt-4 flex justify-end gap-2"><Button onClick={() => setConfirm(null)}>취소</Button><Button kind="primary" onClick={() => {if (confirm === 'reset') {setData(fresh()); setView('intro'); setBook(0)} else change({life:Array<number>(9).fill(5)}); setConfirm(null)}}>{confirm === 'reset' ? '전체 초기화' : '선 다시 그리기'}</Button></div></Modal>}
