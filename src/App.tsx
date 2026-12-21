@@ -56,20 +56,22 @@ function Corners() {
   return <div aria-hidden="true" className="pointer-events-none absolute inset-2.5">{['top-0 left-0','top-0 right-0 rotate-90','bottom-0 right-0 rotate-180','bottom-0 left-0 -rotate-90'].map(p => <svg key={p} className={`absolute ${p} text-gold`} width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M1 19V1h18M4 13V4h9M4 8c2 0 4-2 4-4" stroke="currentColor"/></svg>)}</div>
 }
 function Paper({children, className = ''}: {children: ReactNode; className?: string}) {
-  return <section style={{backgroundImage: `linear-gradient(118deg,#b891571c,transparent 48%,#c4a16d24), ${grain}`}} className={`relative rounded-[3px] border border-[#c4ab81] bg-paper shadow-[2px_4px_0_#dac9a8,0_12px_22px_#47351c27] ${className}`}><Corners/>{children}</section>
+  return <section style={{backgroundImage: `linear-gradient(118deg,#b891571c,transparent 48%,#c4a16d24), ${grain}`}} className={`relative rounded-[3px] border border-[#c4ab81] bg-paper bg-cover bg-center shadow-[2px_4px_0_#dac9a8,0_12px_22px_#47351c27] ${className}`}><Corners/>{children}</section>
 }
-const grain = `url("${import.meta.env.BASE_URL}notebook-grain.svg")`
+const grain = `url("${import.meta.env.BASE_URL}notebook-paper.webp")`
+const paperSurface = `linear-gradient(#fcf6e642,#fcf6e642), ${grain}`
 function Notebook({kind, chapter, folio, children, left}: {kind: 'loose' | 'bound' | 'letter'; chapter: string; folio: string; children: ReactNode; left?: ReactNode}) {
   const bound = kind === 'bound', loose = kind === 'loose'
-  return <article className={`relative isolate ${bound ? 'ml-2 rounded-[5px_12px_13px_6px] border border-[#aa9270] bg-[#f3e5c9] shadow-[0_2px_0_#bba47f,0_5px_0_#e0cda7,0_7px_0_#ad9570,0_16px_26px_#50321635] sm:ml-3' : loose ? 'drop-shadow-[0_7px_9px_#5c432933]' : 'rounded-[3px] border border-[#c4ab81] bg-[#f7ead1] shadow-[2px_4px_0_#dcc9a2,0_13px_24px_#50321622]'}`}>
-    <div aria-hidden="true" style={{backgroundImage: `${bound ? 'linear-gradient(90deg,#8d613044,transparent 12%,transparent 84%,#b489541f),' : 'linear-gradient(125deg,#b98e4b22,transparent 37%,transparent 65%,#a9794424),'} ${grain}`}} className={`pointer-events-none absolute inset-0 -z-10 rounded-[inherit] ${loose ? 'bg-[#f7ecd4] [clip-path:polygon(0_1%,7%_0%,19%_.6%,32%_0%,53%_.5%,80%_0%,99.5%_.5%,100%_14%,99.65%_33%,100%_56%,99.6%_77%,100%_99%,94%_99.45%,81%_99%,71%_100%,54%_99.6%,35%_100%,14%_99.5%,0_100%)] [mask-image:radial-gradient(circle_at_5px_20px,transparent_0_5.6px,#000_6px)] [mask-size:100%_34px]' : ''}`}/>
-    {loose && <div aria-hidden="true" className="pointer-events-none absolute inset-y-2 left-5 w-px bg-[#bd625e73] sm:left-[38px]"/>}
-    {bound && <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 -left-2 w-6 overflow-hidden bg-[repeating-linear-gradient(to_bottom,transparent_0_26px,#402b2166_26px_27px,#593e2c_27px_29px,#c9ad80_29px_30px,#402b21_30px_32px,transparent_32px_39px)] [mask-image:linear-gradient(90deg,transparent,#000_22%,#000_86%,transparent)]"/>}
-    <div className={`grid ${left ? 'lg:grid-cols-[.82fr_1.18fr]' : ''}`}>
-      {left && <div className="min-w-0 pt-7 pb-1 pl-7 pr-5 sm:pl-11 sm:pr-9 lg:border-r lg:border-[#b79a70] lg:bg-[linear-gradient(90deg,transparent_95%,#88633738)] lg:py-10">{left}</div>}
-      <div className={`min-w-0 ${loose ? 'pl-8 pr-5 sm:pl-14 sm:pr-10' : bound ? 'pl-7 pr-5 sm:pl-11 sm:pr-9' : 'px-5 sm:px-11'} ${left ? 'pt-3 lg:bg-[linear-gradient(90deg,#8b66312c,transparent_12%)] lg:pt-10' : 'pt-7 sm:pt-10'} pb-5 sm:pb-7`}>
-        {children}
-        <div aria-hidden="true" className="mt-6 flex items-center justify-between gap-3 border-t border-[#a5875c6b] pt-2 text-soft"><span className="text-sm font-medium">{chapter}</span><span className="font-latin text-[18px] font-semibold italic tabular-nums">{folio}</span></div>
+  return <article style={{backgroundImage: paperSurface}} className="relative isolate flex w-full flex-1 flex-col overflow-hidden bg-[#f7ecd4] bg-cover bg-center">
+    {loose && <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-[17px] w-px bg-[#aa524b79] sm:left-[clamp(38px,8vw,145px)]"><span className="absolute inset-y-0 left-0.5 w-px bg-[#aa524b36]"/></div>}
+    {loose && <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-[radial-gradient(circle_at_2px_17px,#948368_0_4px,#b7a280_4.5px,#ebdab9_5px,transparent_6px)] bg-size-[12px_34px]"/>}
+    {bound && <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-[linear-gradient(90deg,#6d4d324d,transparent)] sm:w-12"><span className="absolute inset-y-0 left-0 w-[34px] bg-repeat-y sm:left-1" style={{backgroundImage:`url("${import.meta.env.BASE_URL}notebook-binding.svg")`}}/></div>}
+    {left && <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-20 -translate-x-1/2 bg-[linear-gradient(90deg,transparent_0%,#7b593020_36%,#5b3c2b49_49%,#86613b62_50%,#fff4d695_52%,#926b3930_64%,transparent_100%)] lg:block"/>}
+    <div className={`relative grid flex-1 px-5 ${loose || bound ? 'pl-10' : ''} sm:px-12 ${left ? 'lg:grid-cols-2 lg:gap-20 lg:px-[clamp(56px,7vw,140px)]' : 'sm:mx-auto sm:w-full sm:max-w-[840px]'} ${loose ? 'sm:pl-20 lg:pl-24' : ''}`}>
+      {left && <div className="min-w-0 pt-6 lg:pt-12"><div className="max-w-[520px] lg:ml-auto">{left}</div></div>}
+      <div className={`flex min-w-0 flex-col pb-4 sm:pb-6 ${left ? 'pt-2 lg:pt-11' : 'pt-7 sm:pt-10'}`}>
+        <div className={left ? 'w-full max-w-[620px]' : ''}>{children}</div>
+        <div aria-hidden="true" className="mt-auto pt-6"><div className="flex items-center justify-between gap-3 border-t border-[#a5875c6b] pt-2 text-soft"><span className="text-sm font-medium">{chapter}</span><span className="font-latin text-[18px] font-semibold italic tabular-nums">{folio}</span></div></div>
       </div>
     </div>
   </article>
@@ -118,11 +120,11 @@ function Shelf({data, select, notice}: {data: RecordData; select: (id: number) =
     {imageFailed ? <div className="border border-rule bg-paper p-3">
       <p className="mb-2 text-sm text-soft">서가 이미지를 불러오지 못했어요. 아래 목록에서 책을 열 수 있어요.</p>
       <ul className="divide-y divide-rule">{books.map(([roman, title], id) => <li key={roman}><button type="button" onClick={() => select(id)} className="flex min-h-11 w-full items-center justify-between gap-2 px-1 text-left text-sm"><span>{roman}권 · {title}</span><span className="shrink-0 text-soft">{status(id)}</span></button></li>)}</ul>
-    </div> : <figure className="relative isolate aspect-[2/3] border border-[#a38b6f] bg-[#baa17e] shadow-[0_9px_23px_#44342132]">
-      <img src={`${import.meta.env.BASE_URL}library-shelf.webp`} width={1024} height={1536} alt="색과 높이가 다른 도서관 책들이 빼곡히 놓인 나무 선반 세 단" onError={() => setImageFailed(true)} className="pointer-events-none absolute inset-0 size-full object-cover" />
+    </div> : <figure className="relative isolate aspect-[1024/1592] border border-[#a38b6f] bg-[#baa17e] shadow-[0_9px_23px_#44342132]">
+      <img src={`${import.meta.env.BASE_URL}library-shelf.webp`} width={1024} height={1592} alt="상판 아래 나무 선반 세 단에 색과 높이가 다른 도서관 책들이 놓인 서가" onError={() => setImageFailed(true)} className="pointer-events-none absolute inset-0 size-full object-contain" />
       {shelfSpines.map(([x, top, bottom], id) => {
         const [roman, title] = books[id]
-        return <button key={roman} type="button" onClick={() => select(id)} aria-label={`${roman}권 ${title}, ${status(id)}`} aria-current={id === data.finished ? 'step' : undefined} style={{left: `${x}%`, top: `${top}%`, height: `${bottom - top}%`}} className="group absolute z-10 flex min-h-11 w-[max(44px,9%)] -translate-x-1/2 items-end justify-center pb-0.5 hover:z-20 focus-visible:z-20 focus-visible:outline-paper">
+        return <button key={roman} type="button" onClick={() => select(id)} aria-label={`${roman}권 ${title}, ${status(id)}`} aria-current={id === data.finished ? 'step' : undefined} style={{left: `${x}%`, top: `${(56 + 15.36 * top) / 15.92}%`, height: `${(bottom - top) * 1536 / 1592}%`}} className="group absolute z-10 flex min-h-11 w-[max(44px,9%)] -translate-x-1/2 items-end justify-center pb-0.5 hover:z-20 focus-visible:z-20 focus-visible:outline-paper">
           <span aria-hidden="true" className={`min-w-6 rounded-[1px] border px-0.5 py-px text-center font-latin text-[14px] leading-none font-bold ${id === data.finished ? 'border-paper bg-seal text-paper' : 'border-[#b5a385] bg-[#f7efd8] text-ink'} group-hover:border-paper group-hover:bg-ink group-hover:text-paper`}>{roman}</span>
           <span aria-hidden="true" className={`pointer-events-none absolute bottom-7 ${x < 24 ? 'left-0' : 'left-1/2 -translate-x-1/2'} hidden w-max max-w-36 border border-rule bg-paper px-2 py-1 text-sm text-ink shadow-sm group-hover:block group-focus-visible:block`}>{title} · {status(id)}</span>
         </button>
@@ -302,7 +304,7 @@ export default function App() {
   const shelfTarget = data.finished < 8 ? data.finished : data.lastBook >= 0 ? data.lastBook : 7
   const shelfButton = data.finished === 8 ? '이 책 다시 읽기' : data.visited[shelfTarget] ? '이어서 읽기' : data.finished ? '다음 책 꺼내기' : '첫 책 꺼내기'
   const location = `${books[book][0]}권 · ${books[book][5] > 1 ? `${page+1}/${books[book][5]}` : books[book][1]}`
-  const spread = book === 3 || book === 6
+  const wideSheet = book === 4 || book === 7
   let bookContent: ReactNode = null
   let notebookLeft: ReactNode = null
   if (view === 'book') {
@@ -324,7 +326,7 @@ export default function App() {
   return <div className={`flex min-h-svh flex-col ${view === 'intro' ? '' : 'bg-[radial-gradient(ellipse_at_50%_0%,#f6efdd55_0%,transparent_68%)] pt-[max(52px,env(safe-area-inset-top))] sm:pt-[env(safe-area-inset-top)]'}`}>
     {view === 'book' && <Header location={location} progress={(book + (page+1)/books[book][5]) * 12.5} onHome={shelf}/>}
     <div ref={content} tabIndex={-1} className="flex flex-1 flex-col focus:outline-none">
-      {view === 'intro' ? <Intro enter={shelf}/> : view === 'shelf' ? <Shelf data={data} select={open} notice={notice}/> : <main className={`mx-auto w-full flex-1 px-3 pt-4 pb-5 sm:px-6 sm:pt-7 ${book === 4 || book === 7 ? 'max-w-[1168px]' : spread ? 'max-w-[940px]' : 'max-w-[768px]'}`}>{book === 4 || book === 7 ? bookContent : <Notebook kind={book === 0 || book === 2 && page === 1 ? 'loose' : book === 2 ? 'letter' : 'bound'} chapter={books[book][1]} folio={`${String(page+1).padStart(2,'0')} / ${String(books[book][5]).padStart(2,'0')}`} left={notebookLeft}>{bookContent}</Notebook>}</main>}
+      {view === 'intro' ? <Intro enter={shelf}/> : view === 'shelf' ? <Shelf data={data} select={open} notice={notice}/> : <main style={wideSheet ? {backgroundImage: paperSurface} : undefined} className="flex w-full flex-1 flex-col bg-paper bg-cover bg-center">{wideSheet ? <div className="mx-auto w-full max-w-[1168px] px-4 pt-6 pb-7 sm:px-6 sm:pt-9">{bookContent}</div> : <Notebook kind={book === 0 || book === 2 && page === 1 ? 'loose' : book === 2 ? 'letter' : 'bound'} chapter={books[book][1]} folio={`${String(page+1).padStart(2,'0')} / ${String(books[book][5]).padStart(2,'0')}`} left={notebookLeft}>{bookContent}</Notebook>}</main>}
     </div>
     {view !== 'intro' && <footer className={`sticky bottom-0 z-20 bg-wall pb-[env(safe-area-inset-bottom)] ${view === 'book' ? 'border-t border-rule shadow-[0_-4px_15px_#30251d0c]' : ''}`}><div className={`mx-auto flex min-h-[54px] items-center gap-2 px-3 py-1.5 sm:px-6 ${view === 'shelf' ? 'max-w-[660px] justify-between' : 'max-w-[940px] justify-between'}`}>
       {view === 'shelf' ? <><button type="button" onClick={() => setView('intro')} aria-label="이 기록실 소개 다시 보기" title="기록실 소개" className="grid size-11 shrink-0 place-items-center rounded-full bg-paper/65 text-ink"><Icon name="book" size={19}/></button><p className="text-center text-sm leading-tight text-soft">{saved ? <><span className="hidden sm:inline">이 브라우저에 </span>저장됨</> : '저장할 수 없어요'}<span className="block font-latin text-base leading-none font-semibold tabular-nums">{data.finished} / 8</span></p><Button kind="primary" onClick={() => open(shelfTarget)}>{shelfButton}<Icon name="arrow" size={15}/></Button></> : <><Button onClick={() => page ? goPage(page-1) : shelf()}><Icon name="back" size={15}/>{page ? '이전' : '서가로'}</Button><Button kind="primary" onClick={forward}>{book === 2 && page === 2 && !data.sealed ? '봉투에 담기' : last ? '책 덮기' : '다음'}<Icon name="arrow" size={15}/></Button></>}
