@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { downloadRecord } from './recordExport'
 
 const books = [
@@ -38,11 +38,24 @@ const fresh = () => ({
   records: empty(9), scores: [Array<number>(10).fill(5), Array<number>(10).fill(5)], life: Array<number>(9).fill(5), notes: empty(9), direction: empty(4),
 })
 type RecordData = ReturnType<typeof fresh>
+const completionExample: RecordData = {
+  ...fresh(), intro: true, finished: 8, lastBook: 7, visited: Array<boolean>(8).fill(true), sealed: true,
+  name: '느티나무 그늘', dealt: ['창가', '기다림', '한 걸음'], picks: [0, 1, 2],
+  joins: ['햇볕 드는 ', '에서 잠깐 쉬었다. ', ' 끝에 다시 ', '을 내디뎠다.', '', '', ''],
+  records: ['가을에 친구와 작은 책방을 찾아갔다.', '매주 한 번 저녁 산책을 했다.', '미뤄 두었던 글 한 편을 완성했다.', '바쁜 달에는 잠이 자주 부족했다.', '고마운 마음을 제때 전하지 못했다.', '혼자 다 하려다 정작 중요한 일을 놓쳤다.', '한 번의 긴 집중보다 짧은 반복이 잘 맞았다.', '잘 쉬는 것도 일을 지키는 방법이었다.', '서툴러도 먼저 도움을 청해도 괜찮았다.'],
+  scores: [[9, 8, 7, 3, 6, 5, 6, 9, 4, 10], [7, 8, 6, 4, 8, 4, 5, 6, 3, 9]],
+  life: [6, 4, 7, 6, 8, 7, 5, 7, 8],
+  notes: ['여름마다 할머니 댁에서 지냈다.', '', '새로운 도시에서 내 생활을 꾸린 때.', '', '', '계절마다 다른 도시에서 한 달씩 지내 보고 싶다.', '', '', '마음이 가는 책을 여전히 읽고 있기를.'],
+  direction: ['바쁜 날에도 내 시간 한 조각을 남기는 삶.', '혼자 걷고 읽고, 이따금 동네 사람들과 읽은 것을 나누기.', '동네 책방에서 작은 독서 모임을 열기.', '매달 마지막 토요일, 한 권을 골라 세 문장을 적는다.'],
+}
 const storageKey = 'annus-2026-record-v1'
+const woodGrain = `url("${import.meta.env.BASE_URL}archive-oak.webp")`
+const woodSurface = 'bg-[#dcbb87] bg-[image:var(--archive-wood)] bg-cover bg-center'
+const woodTouch = 'shadow-[0_2px_0_#97704c] hover:bg-blend-multiply active:translate-y-px active:shadow-none motion-reduce:active:translate-y-0'
 const replace = <T,>(items: T[], i: number, value: T) => items.map((item, index) => i === index ? value : item)
 const btnBase = 'inline-flex min-h-11 items-center justify-center gap-2.5 px-4 py-2.5 text-center text-sm leading-snug transition-colors focus-visible:outline-seal disabled:cursor-not-allowed'
 const buttonStyle = (kind: 'primary' | 'outline' | 'text') => `${btnBase} ${kind === 'primary'
-  ? 'rounded-[2px] bg-[#692f25] font-title font-extrabold text-paper enabled:hover:bg-[#53261e] enabled:active:bg-[#48241b] disabled:bg-deep disabled:text-soft'
+  ? `${woodSurface} ${woodTouch} rounded-[7px] font-title font-extrabold text-ink enabled:hover:bg-[#f4e0bf] disabled:bg-none disabled:bg-deep disabled:text-soft disabled:shadow-none`
   : kind === 'outline'
     ? 'rounded-[2px] bg-transparent font-title font-extrabold text-ink underline decoration-[#8b7255] underline-offset-[5px] enabled:hover:bg-[#6a523013] enabled:active:bg-[#6a523021] disabled:text-soft'
     : 'font-semibold text-soft underline decoration-[#8b7255] underline-offset-[5px] enabled:hover:text-seal' }`
@@ -62,6 +75,9 @@ const archiveIcons = {
 } as const
 function Icon({name, size = 18}: {name: keyof typeof archiveIcons; size?: number}) {
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><path d={archiveIcons[name]}/></svg>
+}
+function WoodMark({name}: {name: keyof typeof archiveIcons}) {
+  return <span aria-hidden="true" className={`${woodSurface} relative inline-grid size-8 shrink-0 place-items-center rounded-[6px] text-[#442d1b] shadow-[0_1px_0_#916c48]`}><span className="absolute top-0.5 right-0.5 size-[3px] rounded-full bg-[#7e5736]"/><Icon name={name} size={18}/></span>
 }
 function Flourish({ className = '' }: {className?: string}) {
   return <svg aria-hidden="true" className={className} width="54" height="22" viewBox="0 0 54 22" fill="none"><path d="M0 11h15c5 0 7-4 12-8 5 4 7 8 12 8h15M15 11c5 0 7 4 12 8 5-4 7-8 12-8" stroke="currentColor"/><path d="m27 7 4 4-4 4-4-4z" fill="currentColor"/></svg>
@@ -91,10 +107,10 @@ function Notebook({kind, chapter, folio, children, left}: {kind: 'loose' | 'boun
   </article>
 }
 function Header({location, progress, onHome}: {location: string; progress: number; onHome: () => void}) {
-  return <header className="relative z-10 border-b border-[#c9b99b70]"><div className="mx-auto flex min-h-11 max-w-[1080px] items-center justify-between gap-2 px-4 sm:min-h-14 sm:px-7"><button onClick={onHome} aria-label="한 해의 앞뒤 2026, 서가로" className="flex min-h-11 min-w-11 shrink-0 items-center gap-2 text-left focus-visible:outline-seal"><Icon name="shelf" size={19}/><span className="font-title text-sm font-extrabold sm:text-base">한 해의 앞뒤 <span className="font-latin text-[17px] font-bold text-seal">2026</span></span></button><span className="max-w-[52%] truncate text-right text-sm font-medium text-soft" title={location}>{location}</span></div><span aria-hidden="true" className="absolute bottom-[-1px] left-0 h-px bg-seal transition-[width]" style={{width: `${progress}%`}}/></header>
+  return <header className="relative z-10 border-b border-[#c9b99b70]"><div className="mx-auto flex min-h-11 max-w-[1080px] items-center justify-between gap-2 px-4 sm:min-h-14 sm:px-7"><button onClick={onHome} aria-label="한 해의 앞뒤 2026, 서가로" className="flex min-h-11 min-w-11 shrink-0 items-center gap-2 text-left focus-visible:outline-seal"><WoodMark name="shelf"/><span className="font-title text-sm font-extrabold sm:text-base">한 해의 앞뒤 <span className="font-latin text-[17px] font-bold text-seal">2026</span></span></button><span className="max-w-[52%] truncate text-right text-sm font-medium text-soft" title={location}>{location}</span></div><span aria-hidden="true" className="absolute bottom-[-1px] left-0 h-px bg-seal transition-[width]" style={{width: `${progress}%`}}/></header>
 }
 const privacy = '한 번에 끝내지 않아도 돼요. 적은 내용은 이 브라우저에만 저장되고 어디로도 보내지 않아요. 같은 기기와 같은 브라우저로 다시 열면 이어서 쓸 수 있어요.'
-function Intro({enter}: {enter: () => void}) {
+function Intro({enter, preview}: {enter: () => void; preview: () => void}) {
   const [imageFailed, setImageFailed] = useState(false)
   return <main className="relative isolate flex min-h-svh flex-1 items-center justify-center bg-[#4e493d] px-4 pt-[14svh]">
     <figure className="absolute inset-0 -z-10">
@@ -107,6 +123,7 @@ function Intro({enter}: {enter: () => void}) {
         </div>
       <h1 className="mt-1 font-title text-[clamp(25px,7vw,31px)] leading-tight font-extrabold tracking-[-.06em] md:mt-2 md:text-[38px]">한 해의 앞뒤 <span className="whitespace-nowrap font-latin text-[1.14em] leading-[.9] font-semibold text-seal">2026</span></h1>
       <button type="button" onClick={enter} className={`${buttonStyle('primary')} mt-3 w-full justify-between md:mt-4`}>서가로 들어가기 <Icon name="arrow" size={17}/></button>
+      <Button kind="text" onClick={preview} className="mt-1 w-full">작성 완료 예시 보기</Button>
     </div>
   </main>
 }
@@ -261,7 +278,8 @@ function Modal({title, children, close}: {title: string; children: ReactNode; cl
   }, [])
   return <dialog ref={ref} onCancel={e => {e.preventDefault(); close()}} aria-labelledby={id} className="m-auto w-[calc(100%-32px)] max-w-[420px] rounded-md border border-rule bg-paper p-5 text-ink shadow-xl backdrop:bg-[#30251d55] sm:p-6"><h2 id={id} className="mb-3 font-title text-xl font-extrabold">{title}</h2>{children}</dialog>
 }
-function Result({data, back, setBack, edit, reset}: {data: RecordData; back: boolean; setBack: (b: boolean) => void; edit: (id: number) => void; reset: () => void}) {
+type ResultMode = 'reading' | 'complete' | 'sample'
+function Result({data, back, setBack, mode, edit, reset}: {data: RecordData; back: boolean; setBack: (b: boolean) => void; mode: ResultMode; edit?: (id: number) => void; reset?: () => void}) {
   const [exportStatus, setExportStatus] = useState('')
   const runExport = async (format: 'png' | 'pdf', privateCopy = false) => {
     setExportStatus('파일을 준비하고 있어요.')
@@ -270,7 +288,7 @@ function Result({data, back, setBack, edit, reset}: {data: RecordData; back: boo
       setExportStatus('파일을 내려받았어요.')
     } catch {setExportStatus('파일을 만들지 못했어요. 다시 시도해 주세요.')}
   }
-  return <><div className="mb-5 flex flex-wrap items-end justify-between gap-4"><Heading latin="Recto et Verso" title="한 해의 앞뒤"/><div role="group" aria-label="카드의 면" className="inline-flex gap-1">{[false,true].map((side,i) => <button key={i} type="button" aria-pressed={back === side} onClick={() => setBack(side)} className={`${btnBase} min-w-11 px-2.5 font-title font-extrabold focus-visible:z-10 sm:px-4 ${back === side ? 'text-seal underline decoration-2 underline-offset-[7px]' : 'text-soft hover:text-ink'}`}>{side ? '뒷면 · Part 1' : '앞면 · Part 2'}</button>)}</div></div>
+  return <><div className="mb-3 flex flex-wrap items-end justify-between gap-2">{mode === 'reading' ? <Heading latin="Recto et Verso" title="한 해의 앞뒤"/> : <h2 className="font-title text-xl font-extrabold sm:text-2xl">한 해의 앞뒤 · 기록 카드</h2>}<div role="group" aria-label="카드의 면" className="inline-flex gap-1">{[false,true].map((side,i) => <button key={i} type="button" aria-pressed={back === side} onClick={() => setBack(side)} className={`${btnBase} min-w-11 px-2.5 font-title font-extrabold focus-visible:z-10 sm:px-4 ${back === side ? 'text-seal underline decoration-2 underline-offset-[7px]' : 'text-soft hover:text-ink'}`}>{side ? '뒷면 · Part 1' : '앞면 · Part 2'}</button>)}</div></div>
     <Paper className="px-[18px] py-7 sm:px-10 sm:py-9">
       {back ? <div className="mx-auto min-h-[320px] max-w-[650px] py-7 text-center"><p className="font-latin text-[21px] font-semibold italic text-seal">Part 1 · 봉투 속 글</p><Flourish className="mx-auto my-4 text-[#9d8055]"/><h2 className="font-title text-[clamp(25px,5vw,46px)] font-extrabold break-words">{data.name || '비워 둠'}</h2><p className="mt-7 whitespace-pre-wrap break-words text-base leading-loose text-soft">{woven(data) || '비워 둠'}</p></div>
       : <><div className="mb-5 flex items-center justify-between border-b border-rule pb-2"><h2 className="font-latin text-[58px] leading-none font-semibold text-ink">2026</h2><Flourish className="text-[#9d8055]"/></div>
@@ -279,11 +297,31 @@ function Result({data, back, setBack, edit, reset}: {data: RecordData; back: boo
         <section className="border-t border-rule pt-3"><h3 className="font-latin text-[37px] leading-none font-semibold">2027</h3><dl className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">{directions.map(([label],i) => <div key={label} className="min-w-0"><dt className="font-latin text-xl font-bold">{label}</dt><dd className="whitespace-pre-wrap break-words text-sm text-soft">{data.direction[i] || '비워 둠'}</dd></div>)}</dl></section>
       </>}
     </Paper>
-    <p className="mt-5 text-sm leading-relaxed text-soft">다른 사람에게는 ‘공유용 앞면’ 파일을 보내세요. 개인 소장용에는 봉투 속 글이 담겨요.</p>
+    {mode === 'reading' ? <p className="mt-5 text-sm leading-relaxed text-soft">마지막 책을 덮으면 작성 완료 화면에서 이 카드를 내려받을 수 있어요.</p> : <>
+    <p className="mt-5 text-sm leading-relaxed text-soft">{mode === 'sample' ? '아래 버튼으로 예시 카드 파일을 확인할 수 있어요. 실제 기록은 포함되지 않아요.' : '다른 사람에게는 ‘공유용 앞면’ 파일을 보내세요. 개인 소장용에는 봉투 속 글이 담겨요.'}</p>
     <div className="mt-3 grid gap-3 md:grid-cols-2"><section className="rounded border border-rule bg-paper p-3 sm:p-4"><h2 className="mb-2 font-title text-base font-extrabold">공유용 · 앞면만</h2><div className="flex flex-wrap gap-2"><Button kind="primary" onClick={() => void runExport('png')}><Icon name="download" size={15}/>공유용 앞면 PNG</Button><Button kind="primary" onClick={() => void runExport('pdf')}><Icon name="download" size={15}/>공유용 앞면 PDF</Button></div></section><section className="rounded border border-[#b8a388] bg-deep p-3 sm:p-4"><h2 className="mb-2 flex items-center gap-2 font-title text-base font-extrabold"><Icon name="lock" size={15}/>개인 소장용 · 앞뒷면</h2><Button onClick={() => void runExport('pdf',true)}>개인 소장용 양면 PDF</Button></section></div>
     <p role="status" className={exportStatus ? 'mt-2 text-sm text-soft' : 'sr-only'}>{exportStatus}</p>
-    <div className="mt-3 flex flex-wrap gap-1"><Button kind="text" onClick={() => edit(0)}>Part 1 고치기</Button><Button kind="text" onClick={() => edit(3)}>Part 2 고치기</Button><Button kind="text" onClick={reset}>전체 초기화</Button></div><p className="mt-1 text-sm leading-relaxed text-soft">{privacy}</p>
+    {mode === 'complete' && edit && reset && <><div className="mt-3 flex flex-wrap gap-1"><Button kind="text" onClick={() => edit(0)}>Part 1 고치기</Button><Button kind="text" onClick={() => edit(3)}>Part 2 고치기</Button><Button kind="text" onClick={reset}>전체 초기화</Button></div><p className="mt-1 text-sm leading-relaxed text-soft">{privacy}</p></>}
+    </>}
   </>
+}
+function Completion({sample, data, back, setBack, leave, edit, reset}: {sample: boolean; data: RecordData; back: boolean; setBack: (value: boolean) => void; leave: () => void; edit: (id: number) => void; reset: () => void}) {
+  return <main style={{backgroundImage: paperSurface}} className="flex-1 bg-paper bg-cover bg-center px-3 pt-3 pb-[max(30px,env(safe-area-inset-bottom))] sm:px-7 sm:pt-6 sm:pb-10">
+    <div className="mx-auto max-w-[1080px]">
+      <section className={`${woodSurface} relative flex flex-wrap items-end justify-between gap-x-6 gap-y-3 rounded-[14px] px-5 py-5 text-ink shadow-[0_3px_0_#9f744e,0_8px_14px_#69452824] sm:px-8 sm:py-7`} aria-labelledby="completion-title">
+        <span aria-hidden="true" className="absolute top-4 right-4 size-3 rounded-full bg-[#77502f] shadow-[inset_1px_2px_0_#53301f] sm:top-5 sm:right-5"/>
+        <div>
+          <span className="font-latin text-xl font-semibold italic">Finis <span aria-hidden="true">·</span> <span className="font-sans text-sm font-semibold">{sample ? '예시 데이터' : '여덟 권의 기록'}</span></span>
+          <h1 id="completion-title" className="mt-1 font-title text-[32px] leading-tight font-extrabold tracking-tight sm:text-[46px]">작성 완료</h1>
+          <p className="mt-2 max-w-[35ch] text-sm leading-relaxed break-keep">{sample ? '예시 기록으로 완성한 카드예요. 실제 기록이나 읽기 진행률에는 반영되지 않아요.' : '여덟 권을 모두 덮었어요. 지나온 한 해와 다음 해의 방향이 한 장에 담겼어요.'}</p>
+        </div>
+        <Button onClick={leave} className="bg-[#fbf5e5]/80"><Icon name={sample ? 'back' : 'shelf'} size={18}/>{sample ? '첫 화면으로' : '서가로'}</Button>
+      </section>
+      <section className="mt-7 sm:mt-9" aria-label={sample ? '예시 기록 카드' : '완성된 기록 카드'}>
+        <Result data={sample ? completionExample : data} back={back} setBack={setBack} mode={sample ? 'sample' : 'complete'} edit={edit} reset={reset}/>
+      </section>
+    </div>
+  </main>
 }
 function shuffleWords(words: string[]) {
   const shuffled = words.map(w => w.trim()).filter(Boolean)
@@ -297,7 +335,7 @@ export default function App() {
   const [data, setData] = useState<RecordData>(() => {
     try {const saved = localStorage.getItem(storageKey); return saved ? {...fresh(), ...JSON.parse(saved)} : fresh()} catch {return fresh()}
   })
-  const [view, setView] = useState<'intro' | 'shelf' | 'book'>('intro')
+  const [view, setView] = useState<'intro' | 'shelf' | 'book' | 'complete' | 'sample'>(() => new URLSearchParams(window.location.search).get('preview') === 'complete' ? 'sample' : 'intro')
   const [book, setBook] = useState(0)
   const [notice, setNotice] = useState('')
   const [saved, setSaved] = useState(true)
@@ -317,6 +355,7 @@ export default function App() {
     content.current?.focus({preventScroll:true})
   }, [view, book, page])
   const shelf = () => {setNotice(''); setView('shelf'); if (!data.intro) change({intro:true})}
+  const showCompletion = (sample = false) => {setBack(false); setView(sample ? 'sample' : 'complete')}
   function open(id: number, start = false) {
     if (id > data.finished) {setNotice(`앞의 책을 먼저 읽어야 꺼낼 수 있어요. 지금은 ${data.finished + 1}권 차례예요.`); return}
     setData(d => ({...d, lastBook:id, visited:replace(d.visited,id,true), pages: start ? replace(d.pages,id,0) : d.pages, dealt: id === 1 && !d.picks.length && !d.dealt.length ? shuffleWords(d.memories) : d.dealt}))
@@ -327,10 +366,11 @@ export default function App() {
     if (book === 2 && page === 2 && !data.sealed) {change({sealed:true}); return}
     if (!last) {goPage(page + 1); return}
     setData(d => ({...d, finished: Math.max(d.finished, book+1), pages:replace(d.pages,book,0), ...(book === 0 && !d.picks.length ? {dealt:shuffleWords(d.memories)} : {})}))
-    shelf()
+    if (book === books.length - 1) showCompletion()
+    else shelf()
   }
   const shelfTarget = data.finished < 8 ? data.finished : data.lastBook >= 0 ? data.lastBook : 7
-  const shelfButton = data.finished === 8 ? '이 책 다시 읽기' : data.visited[shelfTarget] ? '이어서 읽기' : data.finished ? '다음 책 꺼내기' : '첫 책 꺼내기'
+  const shelfButton = data.finished === 8 ? '작성 완료 보기' : data.visited[shelfTarget] ? '이어서 읽기' : data.finished ? '다음 책 꺼내기' : '첫 책 꺼내기'
   const location = `${books[book][0]}권 · ${books[book][5] > 1 ? `${page+1}/${books[book][5]}` : books[book][1]}`
   const wideSheet = book === 4 || book === 7
   let bookContent: ReactNode = null
@@ -349,15 +389,15 @@ export default function App() {
       notebookLeft = <Heading latin="Iter 2027" title="2027년의 방향"/>
       bookContent = <div className="space-y-3">{directions.map(([label,question],i) => <label key={label} className="block"><span className="flex flex-wrap items-baseline gap-x-2"><span className="font-latin text-xl font-bold text-seal">{label}</span><span className="text-base font-medium">{question}</span></span><textarea className={`${ruledField} min-h-16`} rows={2} value={data.direction[i]} onChange={e => change({direction:replace(data.direction,i,e.target.value)})}/></label>)}</div>
     }
-    if (book === 7) bookContent = <Result data={data} back={back} setBack={setBack} edit={id => open(id,true)} reset={() => setConfirm('reset')}/>
+    if (book === 7) bookContent = <Result data={data} back={back} setBack={setBack} mode="reading"/>
   }
-  return <div className={`flex min-h-svh flex-col ${view === 'intro' ? '' : 'bg-[radial-gradient(ellipse_at_50%_0%,#f6efdd55_0%,transparent_68%)] pt-[max(52px,env(safe-area-inset-top))] sm:pt-[env(safe-area-inset-top)]'}`}>
+  return <div style={{'--archive-wood': woodGrain} as CSSProperties} className={`flex min-h-svh flex-col ${view === 'intro' ? '' : 'bg-[radial-gradient(ellipse_at_50%_0%,#f6efdd55_0%,transparent_68%)] pt-[max(52px,env(safe-area-inset-top))] sm:pt-[env(safe-area-inset-top)]'}`}>
     {view === 'book' && <Header location={location} progress={(book + (page+1)/books[book][5]) * 12.5} onHome={shelf}/>}
     <div ref={content} tabIndex={-1} className="flex flex-1 flex-col focus:outline-none">
-      {view === 'intro' ? <Intro enter={shelf}/> : view === 'shelf' ? <Shelf data={data} select={open} notice={notice}/> : <main style={wideSheet ? {backgroundImage: paperSurface} : undefined} className="flex w-full flex-1 flex-col bg-paper bg-cover bg-center">{wideSheet ? <div className="mx-auto w-full max-w-[1168px] px-4 pt-6 pb-7 sm:px-6 sm:pt-9">{bookContent}</div> : <Notebook kind={book === 0 || book === 2 && page === 1 ? 'loose' : book === 2 ? 'letter' : 'bound'} chapter={books[book][1]} folio={`${String(page+1).padStart(2,'0')} / ${String(books[book][5]).padStart(2,'0')}`} left={notebookLeft}>{bookContent}</Notebook>}</main>}
+      {view === 'intro' ? <Intro enter={shelf} preview={() => showCompletion(true)}/> : view === 'shelf' ? <Shelf data={data} select={open} notice={notice}/> : view === 'complete' || view === 'sample' ? <Completion sample={view === 'sample'} data={data} back={back} setBack={setBack} leave={view === 'sample' ? () => setView('intro') : shelf} edit={id => open(id,true)} reset={() => setConfirm('reset')}/> : <main style={wideSheet ? {backgroundImage: paperSurface} : undefined} className="flex w-full flex-1 flex-col bg-paper bg-cover bg-center">{wideSheet ? <div className="mx-auto w-full max-w-[1168px] px-4 pt-6 pb-7 sm:px-6 sm:pt-9">{bookContent}</div> : <Notebook kind={book === 0 || book === 2 && page === 1 ? 'loose' : book === 2 ? 'letter' : 'bound'} chapter={books[book][1]} folio={`${String(page+1).padStart(2,'0')} / ${String(books[book][5]).padStart(2,'0')}`} left={notebookLeft}>{bookContent}</Notebook>}</main>}
     </div>
-    {view !== 'intro' && <footer className="sticky bottom-0 z-20 bg-[#ebe3d3] pb-[max(32px,calc(env(safe-area-inset-bottom,0px)+8px))] sm:pb-[max(10px,calc(env(safe-area-inset-bottom,0px)+8px))]"><div className={`mx-auto flex min-h-[56px] items-center justify-between gap-2 px-[max(12px,env(safe-area-inset-left))] py-1.5 pr-[max(12px,env(safe-area-inset-right))] sm:px-6 ${view === 'shelf' ? 'max-w-[660px]' : 'max-w-[940px]'}`}>
-      {view === 'shelf' ? <><button type="button" onClick={() => setView('intro')} aria-label="이 기록실 소개 다시 보기" title="기록실 소개" className="grid size-11 shrink-0 place-items-center rounded-[2px] text-ink hover:bg-[#6a523013] hover:text-seal focus-visible:outline-seal"><Icon name="catalog" size={21}/></button><p className="text-center text-sm leading-tight text-soft">{saved ? <><span className="hidden sm:inline">이 브라우저에 </span>저장됨</> : '저장할 수 없어요'}<span className="block font-latin text-base leading-none font-semibold tabular-nums">{data.finished} / 8</span></p><Button kind="primary" onClick={() => open(shelfTarget)}><Icon name="book" size={17}/>{shelfButton}</Button></> : <><Button onClick={() => page ? goPage(page-1) : shelf()}><Icon name={page ? 'back' : 'shelf'} size={17}/>{page ? '이전' : '서가로'}</Button><Button kind="primary" onClick={forward}>{book === 2 && page === 2 && !data.sealed ? '봉투에 담기' : last ? '책 덮기' : '다음'}<Icon name={book === 2 && page === 2 && !data.sealed ? 'envelope' : last ? 'closed' : 'arrow'} size={17}/></Button></>}
+    {(view === 'shelf' || view === 'book') && <footer className="sticky bottom-0 z-20 bg-[#ebe3d3] pb-[max(32px,calc(env(safe-area-inset-bottom,0px)+8px))] sm:pb-[max(10px,calc(env(safe-area-inset-bottom,0px)+8px))]"><div className={`mx-auto flex min-h-[56px] items-center justify-between gap-2 px-[max(12px,env(safe-area-inset-left))] py-1.5 pr-[max(12px,env(safe-area-inset-right))] sm:px-6 ${view === 'shelf' ? 'max-w-[660px]' : 'max-w-[940px]'}`}>
+      {view === 'shelf' ? <><button type="button" onClick={() => setView('intro')} aria-label="이 기록실 소개 다시 보기" title="기록실 소개" className="grid size-11 shrink-0 place-items-center rounded-[6px] text-ink hover:bg-[#6a523013] focus-visible:outline-seal"><WoodMark name="catalog"/></button><p className="text-center text-sm leading-tight text-soft">{saved ? <><span className="hidden sm:inline">이 브라우저에 </span>저장됨</> : '저장할 수 없어요'}<span className="block font-latin text-base leading-none font-semibold tabular-nums">{data.finished} / 8</span></p><Button kind="primary" onClick={() => data.finished === 8 ? showCompletion() : open(shelfTarget)}><Icon name="book" size={17}/>{shelfButton}</Button></> : <><Button onClick={() => page ? goPage(page-1) : shelf()}><Icon name={page ? 'back' : 'shelf'} size={17}/>{page ? '이전' : '서가로'}</Button><Button kind="primary" onClick={forward}>{book === 7 ? '책 덮고 완료하기' : book === 2 && page === 2 && !data.sealed ? '봉투에 담기' : last ? '책 덮기' : '다음'}<Icon name={book === 2 && page === 2 && !data.sealed ? 'envelope' : last ? 'closed' : 'arrow'} size={17}/></Button></>}
     </div></footer>}
     {memo !== null && <Modal title={`${age(memo)}세의 메모`} close={() => setMemo(null)}><textarea autoFocus aria-label={`${age(memo)}세의 메모`} rows={4} className={fieldClass} value={draft} onChange={e => setDraft(e.target.value)}/><div className="mt-3 flex flex-wrap justify-end gap-2">{data.notes[memo] && <Button kind="text" onClick={() => {change({notes:replace(data.notes,memo,'')}); setMemo(null)}}>메모 삭제</Button>}<Button onClick={() => setMemo(null)}>취소</Button><Button kind="primary" onClick={() => {change({notes:replace(data.notes,memo,draft)}); setMemo(null)}}>저장</Button></div></Modal>}
     {confirm && <Modal title={confirm === 'reset' ? '전체 기록을 초기화할까요?' : '선을 다시 그릴까요?'} close={() => setConfirm(null)}><p className="text-sm leading-relaxed text-soft">{confirm === 'reset' ? '이 브라우저에 저장된 답과 진행 상태가 모두 지워져요. 이 작업은 되돌릴 수 없어요.' : '모든 점을 가운데로 돌려요. 나이별 메모는 그대로 남아요.'}</p><div className="mt-4 flex justify-end gap-2"><Button onClick={() => setConfirm(null)}>취소</Button><Button kind="primary" onClick={() => {if (confirm === 'reset') {setData(fresh()); setView('intro'); setBook(0)} else change({life:Array<number>(9).fill(5)}); setConfirm(null)}}>{confirm === 'reset' ? '전체 초기화' : '선 다시 그리기'}</Button></div></Modal>}
