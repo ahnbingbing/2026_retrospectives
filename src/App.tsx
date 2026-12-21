@@ -49,13 +49,15 @@ const completionExample: RecordData = {
   direction: ['바쁜 날에도 내 시간 한 조각을 남기는 삶.', '혼자 걷고 읽고, 이따금 동네 사람들과 읽은 것을 나누기.', '동네 책방에서 작은 독서 모임을 열기.', '매달 마지막 토요일, 한 권을 골라 세 문장을 적는다.'],
 }
 const storageKey = 'annus-2026-record-v1'
-const woodGrain = `url("${import.meta.env.BASE_URL}archive-oak.webp")`
-const woodSurface = 'bg-[#dcbb87] bg-[image:var(--archive-wood)] bg-cover bg-center'
-const woodTouch = 'shadow-[0_2px_0_#97704c] hover:bg-blend-multiply active:translate-y-px active:shadow-none motion-reduce:active:translate-y-0'
+const woodGrain = `url("${import.meta.env.BASE_URL}archive-wood-vertical.webp")`
+const woodBevel = 'shadow-[inset_1px_1px_0_#fff3dd65,inset_-1px_-1px_0_#4d2e2540,1px_2px_0_#68432850]'
+const woodSurface = 'bg-[#ead1a7] bg-[image:linear-gradient(105deg,#f7e4bcad,#f3d6a39e),var(--archive-wood)] bg-cover bg-center'
+const walnutSurface = 'bg-[#bb8d64] bg-[image:linear-gradient(106deg,#a3734ab8,#80553791),var(--archive-wood)] bg-cover bg-center'
+const engraved = 'text-[#29190e] [text-shadow:0_1px_0_#ffedc970]'
 const replace = <T,>(items: T[], i: number, value: T) => items.map((item, index) => i === index ? value : item)
 const btnBase = 'inline-flex min-h-11 items-center justify-center gap-2.5 px-4 py-2.5 text-center text-sm leading-snug transition-colors focus-visible:outline-seal disabled:cursor-not-allowed'
 const buttonStyle = (kind: 'primary' | 'outline' | 'text') => `${btnBase} ${kind === 'primary'
-  ? `${woodSurface} ${woodTouch} rounded-[7px] font-title font-extrabold text-ink enabled:hover:bg-[#f4e0bf] disabled:bg-none disabled:bg-deep disabled:text-soft disabled:shadow-none`
+  ? `${woodSurface} ${woodBevel} ${engraved} rounded-md font-title font-extrabold enabled:hover:bg-blend-multiply enabled:active:shadow-[inset_0_1px_2px_#76513065] disabled:bg-none disabled:bg-deep disabled:text-soft disabled:shadow-none`
   : kind === 'outline'
     ? 'rounded-[2px] bg-transparent font-title font-extrabold text-ink underline decoration-[#8b7255] underline-offset-[5px] enabled:hover:bg-[#6a523013] enabled:active:bg-[#6a523021] disabled:text-soft'
     : 'font-semibold text-soft underline decoration-[#8b7255] underline-offset-[5px] enabled:hover:text-seal' }`
@@ -77,7 +79,7 @@ function Icon({name, size = 18}: {name: keyof typeof archiveIcons; size?: number
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><path d={archiveIcons[name]}/></svg>
 }
 function WoodMark({name}: {name: keyof typeof archiveIcons}) {
-  return <span aria-hidden="true" className={`${woodSurface} relative inline-grid size-8 shrink-0 place-items-center rounded-[6px] text-[#442d1b] shadow-[0_1px_0_#916c48]`}><span className="absolute top-0.5 right-0.5 size-[3px] rounded-full bg-[#7e5736]"/><Icon name={name} size={18}/></span>
+  return <span aria-hidden="true" className={`${woodSurface} ${woodBevel} inline-grid size-8 shrink-0 place-items-center rounded-[5px] text-[#29190e] [&_svg]:stroke-[1.9]`}><Icon name={name} size={18}/></span>
 }
 function Flourish({ className = '' }: {className?: string}) {
   return <svg aria-hidden="true" className={className} width="54" height="22" viewBox="0 0 54 22" fill="none"><path d="M0 11h15c5 0 7-4 12-8 5 4 7 8 12 8h15M15 11c5 0 7 4 12 8 5-4 7-8 12-8" stroke="currentColor"/><path d="m27 7 4 4-4 4-4-4z" fill="currentColor"/></svg>
@@ -308,14 +310,14 @@ function Result({data, back, setBack, mode, edit, reset}: {data: RecordData; bac
 function Completion({sample, data, back, setBack, leave, edit, reset}: {sample: boolean; data: RecordData; back: boolean; setBack: (value: boolean) => void; leave: () => void; edit: (id: number) => void; reset: () => void}) {
   return <main style={{backgroundImage: paperSurface}} className="flex-1 bg-paper bg-cover bg-center px-3 pt-3 pb-[max(30px,env(safe-area-inset-bottom))] sm:px-7 sm:pt-6 sm:pb-10">
     <div className="mx-auto max-w-[1080px]">
-      <section className={`${woodSurface} relative flex flex-wrap items-end justify-between gap-x-6 gap-y-3 rounded-[14px] px-5 py-5 text-ink shadow-[0_3px_0_#9f744e,0_8px_14px_#69452824] sm:px-8 sm:py-7`} aria-labelledby="completion-title">
-        <span aria-hidden="true" className="absolute top-4 right-4 size-3 rounded-full bg-[#77502f] shadow-[inset_1px_2px_0_#53301f] sm:top-5 sm:right-5"/>
-        <div>
+      <section className={`${walnutSurface} ${woodBevel} ${engraved} relative grid items-end gap-4 rounded-[10px] px-5 py-6 sm:grid-cols-[1fr_auto] sm:gap-6 sm:px-9 sm:py-8`} aria-labelledby="completion-title">
+        <div className="min-w-0">
+          <div aria-hidden="true" className="mb-2 [&_svg]:stroke-[1.9]"><Icon name="closed" size={30}/></div>
           <span className="font-latin text-xl font-semibold italic">Finis <span aria-hidden="true">·</span> <span className="font-sans text-sm font-semibold">{sample ? '예시 데이터' : '여덟 권의 기록'}</span></span>
           <h1 id="completion-title" className="mt-1 font-title text-[32px] leading-tight font-extrabold tracking-tight sm:text-[46px]">작성 완료</h1>
           <p className="mt-2 max-w-[35ch] text-sm leading-relaxed break-keep">{sample ? '예시 기록으로 완성한 카드예요. 실제 기록이나 읽기 진행률에는 반영되지 않아요.' : '여덟 권을 모두 덮었어요. 지나온 한 해와 다음 해의 방향이 한 장에 담겼어요.'}</p>
         </div>
-        <Button onClick={leave} className="bg-[#fbf5e5]/80"><Icon name={sample ? 'back' : 'shelf'} size={18}/>{sample ? '첫 화면으로' : '서가로'}</Button>
+        <Button kind="primary" onClick={leave} className="justify-self-start"><Icon name={sample ? 'back' : 'shelf'} size={18}/>{sample ? '첫 화면으로' : '서가로'}</Button>
       </section>
       <section className="mt-7 sm:mt-9" aria-label={sample ? '예시 기록 카드' : '완성된 기록 카드'}>
         <Result data={sample ? completionExample : data} back={back} setBack={setBack} mode={sample ? 'sample' : 'complete'} edit={edit} reset={reset}/>
