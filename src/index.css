@@ -1,6 +1,24 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Nanum+Myeongjo:wght@400;700;800&display=swap');
 @import 'tailwindcss';
 
+@theme {
+  --color-wall: #e8e3d5;
+  --color-paper: #fbf8ee;
+  --color-deep: #f1ecdd;
+  --color-ink: #30251d;
+  --color-soft: #6a5a4b;
+  --color-seal: #913e31;
+  --color-gold: #d4b16c;
+  --color-verdigris: #183731;
+  --color-rule: #cfc3ab;
+  --font-sans: 'IBM Plex Sans KR', sans-serif;
+  --font-title: 'Nanum Myeongjo', serif;
+  --font-latin: 'Cormorant Garamond', Georgia, serif;
+}
+
 @layer base {
+  body { color: var(--color-ink); background: var(--color-wall); }
+  button:not(:disabled) { cursor: pointer; }
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
