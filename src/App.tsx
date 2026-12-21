@@ -80,19 +80,17 @@ function Header({location, progress, onHome}: {location: string; progress: numbe
 const privacy = '한 번에 끝내지 않아도 돼요. 적은 내용은 이 브라우저에만 저장되고 어디로도 보내지 않아요. 같은 기기와 같은 브라우저로 다시 열면 이어서 쓸 수 있어요.'
 function Intro({enter}: {enter: () => void}) {
   const [imageFailed, setImageFailed] = useState(false)
-  return <main className="relative isolate flex min-h-svh flex-1 items-center justify-center bg-[radial-gradient(ellipse_at_30%_18%,#f9f4e8,#e0d6c2)] md:px-9 md:py-8">
-    <div className="grid min-h-svh w-full max-w-[1040px] grid-cols-1 md:min-h-0 md:grid-cols-[1.1fr_.9fr] md:items-center md:gap-x-[clamp(36px,7vw,108px)]">
-      <figure className="relative col-start-1 row-start-1 min-w-0 bg-[#4e493d] md:aspect-[3/4] md:w-[min(100%,58svh)] md:justify-self-end md:border md:border-[#b9a98e] md:bg-paper md:p-2 md:shadow-[0_15px_40px_#4f3d2630]">
-        {imageFailed ? <p className="absolute inset-x-5 top-[max(60px,env(safe-area-inset-top))] text-center text-sm text-paper md:text-ink">도서관 사진을 불러오지 못했어요.</p> : <img src={`${import.meta.env.BASE_URL}library-entry.webp`} width={387} height={516} alt="좁은 책장 사이로 작은 창과 햇빛이 보이는 도서관" onError={() => setImageFailed(true)} fetchPriority="high" className="absolute inset-0 size-full object-cover object-center md:static"/>}
-      </figure>
-      <div className="z-10 col-start-1 row-start-1 mt-[14svh] w-[min(calc(100%_-_32px),330px)] self-center justify-self-center border border-[#e4d5b8] bg-paper px-5 py-4 text-ink md:col-start-2 md:mt-0 md:w-full md:justify-self-start md:border-none md:bg-transparent md:p-0">
+  return <main className="relative isolate flex min-h-svh flex-1 items-center justify-center bg-[#4e493d] px-4 pt-[14svh]">
+    <figure className="absolute inset-0 -z-10">
+      {imageFailed ? <p className="absolute inset-x-5 top-[max(60px,env(safe-area-inset-top))] text-center text-sm text-paper">도서관 사진을 불러오지 못했어요.</p> : <img src={`${import.meta.env.BASE_URL}library-entry.webp`} width={387} height={516} alt="좁은 책장 사이로 작은 창과 햇빛이 보이는 도서관" onError={() => setImageFailed(true)} fetchPriority="high" className="absolute inset-0 size-full object-cover object-center md:object-[50%_55%]"/>}
+    </figure>
+    <div className="w-full max-w-[330px] border border-[#e4d5b8] bg-paper px-5 py-4 text-ink md:max-w-[394px] md:px-7 md:py-6">
         <div className="flex items-center gap-2.5">
           <span className="font-latin text-[19px] leading-none font-semibold italic text-seal md:text-[24px]">Prologus</span>
           <span aria-hidden="true" className="h-px w-7 bg-[#a58451]"/>
         </div>
-        <h1 className="mt-1 font-title text-[clamp(25px,7vw,31px)] leading-tight font-extrabold tracking-[-.06em] md:mt-3 md:text-[clamp(37px,4.3vw,62px)]">한 해의 앞뒤 <span className="whitespace-nowrap font-latin text-[1.14em] leading-[.9] font-semibold text-seal md:mt-2 md:block">2026</span></h1>
-        <button type="button" onClick={enter} className={`${buttonStyle('primary')} mt-3 w-full justify-between md:mt-7 md:w-auto md:min-w-[178px]`}>서가로 들어가기 <Icon name="arrow" size={17}/></button>
-      </div>
+      <h1 className="mt-1 font-title text-[clamp(25px,7vw,31px)] leading-tight font-extrabold tracking-[-.06em] md:mt-2 md:text-[38px]">한 해의 앞뒤 <span className="whitespace-nowrap font-latin text-[1.14em] leading-[.9] font-semibold text-seal">2026</span></h1>
+      <button type="button" onClick={enter} className={`${buttonStyle('primary')} mt-3 w-full justify-between md:mt-4`}>서가로 들어가기 <Icon name="arrow" size={17}/></button>
     </div>
   </main>
 }
