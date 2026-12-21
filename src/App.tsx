@@ -96,17 +96,20 @@ function Intro({enter}: {enter: () => void}) {
     </div>
   </main>
 }
-// Hit areas follow the centers and heights of the selected spines in the source image.
+// Center, top, bottom, and width of the selected spines in the original photo.
 const shelfSpines = [
-  [13.8, 6.4, 30.8], [32.7, 4.9, 30.8], [64.5, 5.1, 30.8],
-  [13.4, 39, 64.2], [36.3, 38, 64.2], [70.2, 39.4, 64.2],
-  [36.7, 70.4, 95.7], [72.2, 71.9, 95.7],
+  [13.8, 6.4, 30.8, 6.1], [32.7, 4.9, 30.8, 10.4], [64.5, 5.1, 30.8, 12.9],
+  [13.4, 39, 64.2, 6.1], [36.3, 38, 64.2, 10.4], [70.2, 39.4, 64.2, 7.3],
+  [36.7, 70.4, 95.7, 10.7], [72.2, 71.9, 95.7, 8],
 ] as const
+const shelfPhoto = `${import.meta.env.BASE_URL}library-shelf.webp`
+const framedShelfY = (y: number) => (56 + 15.36 * y) / 15.92
 function Shelf({data, select, notice}: {data: RecordData; select: (id: number) => void; notice: string}) {
   const [imageFailed, setImageFailed] = useState(false)
   const current = books[data.finished]
+  const raisedSpine = shelfSpines[data.finished]
   const status = (id: number) => id < data.finished ? '읽음' : id === data.finished ? '차례' : '잠김'
-  const guide = current ? 'I권부터 숫자가 붙은 책을 차례로 눌러 보세요. 읽은 책은 다시 열 수 있어요.' : '숫자가 붙은 책을 누르면 읽은 기록을 다시 볼 수 있어요.'
+  const guide = !current ? '숫자가 붙은 책을 누르면 읽은 기록을 다시 볼 수 있어요.' : imageFailed ? '차례로 표시된 책을 먼저 열어 보세요. 읽은 책은 다시 열 수 있어요.' : '살짝 나온 책이 지금 읽을 차례예요. 읽은 책은 언제든 다시 열 수 있어요.'
   return <main className="relative mx-auto mt-auto w-[calc(100%_-_24px)] max-w-[clamp(254px,calc((100svh_-_205px)*.6667),486px)] pt-3 pb-2 sm:pt-6 sm:pb-3">
     <header className="mb-2.5">
       <p className="font-latin text-[18px] leading-none font-semibold italic text-seal">Bibliotheca</p>
@@ -121,11 +124,21 @@ function Shelf({data, select, notice}: {data: RecordData; select: (id: number) =
       <p className="mb-2 text-sm text-soft">서가 이미지를 불러오지 못했어요. 아래 목록에서 책을 열 수 있어요.</p>
       <ul className="divide-y divide-rule">{books.map(([roman, title], id) => <li key={roman}><button type="button" onClick={() => select(id)} className="flex min-h-11 w-full items-center justify-between gap-2 px-1 text-left text-sm"><span>{roman}권 · {title}</span><span className="shrink-0 text-soft">{status(id)}</span></button></li>)}</ul>
     </div> : <figure className="relative isolate aspect-[1024/1592] border border-[#a38b6f] bg-[#baa17e] shadow-[0_9px_23px_#44342132]">
-      <img src={`${import.meta.env.BASE_URL}library-shelf.webp`} width={1024} height={1592} alt="상판 아래 나무 선반 세 단에 색과 높이가 다른 도서관 책들이 놓인 서가" onError={() => setImageFailed(true)} className="pointer-events-none absolute inset-0 size-full object-contain" />
-      {shelfSpines.map(([x, top, bottom], id) => {
+      <img src={shelfPhoto} width={1024} height={1592} alt="상판 아래 나무 선반 세 단에 색과 높이가 다른 도서관 책들이 놓인 서가" onError={() => setImageFailed(true)} className="pointer-events-none absolute inset-0 size-full object-contain" />
+      {raisedSpine && (() => {
+        const [x, top, bottom, width] = raisedSpine
+        const left = x - width / 2
+        const y = framedShelfY(top)
+        const height = framedShelfY(bottom) - y
+        return <div aria-hidden="true" style={{left: `${left}%`, top: `${y}%`, width: `${width}%`, height: `${height}%`}} className="pointer-events-none absolute z-1 bg-[#392c22]">
+          <span className="absolute inset-0 -translate-y-2 rounded-t-[1px] shadow-[2px_3px_5px_#23180f99] sm:-translate-y-2.5" style={{backgroundImage: `url("${shelfPhoto}")`, backgroundSize:`${10000 / width}% ${10000 / height}%`, backgroundPosition:`${left * 100 / (100 - width)}% ${y * 100 / (100 - height)}%`}}/>
+        </div>
+      })()}
+      {shelfSpines.map(([x, top, bottom, width], id) => {
         const [roman, title] = books[id]
-        return <button key={roman} type="button" onClick={() => select(id)} aria-label={`${roman}권 ${title}, ${status(id)}`} aria-current={id === data.finished ? 'step' : undefined} style={{left: `${x}%`, top: `${(56 + 15.36 * top) / 15.92}%`, height: `${(bottom - top) * 1536 / 1592}%`}} className="group absolute z-10 flex min-h-11 w-[max(44px,9%)] -translate-x-1/2 items-end justify-center pb-0.5 hover:z-20 focus-visible:z-20 focus-visible:outline-paper">
-          <span aria-hidden="true" className={`min-w-6 rounded-[1px] border px-0.5 py-px text-center font-latin text-[14px] leading-none font-bold ${id === data.finished ? 'border-paper bg-seal text-paper' : 'border-[#b5a385] bg-[#f7efd8] text-ink'} group-hover:border-paper group-hover:bg-ink group-hover:text-paper`}>{roman}</span>
+        const active = id === data.finished
+        return <button key={roman} type="button" onClick={() => select(id)} aria-label={`${roman}권 ${title}, ${status(id)}`} aria-current={active ? 'step' : undefined} style={{left: `${x}%`, top: `${framedShelfY(top)}%`, height: `${framedShelfY(bottom) - framedShelfY(top)}%`, width: `max(44px, ${width}%)`}} className={`group absolute z-10 flex min-h-11 -translate-x-1/2 items-end justify-center pb-0.5 hover:z-20 focus-visible:z-20 focus-visible:outline-paper ${active ? '-translate-y-2 sm:-translate-y-2.5' : ''}`}>
+          <span aria-hidden="true" className={`min-w-6 rounded-[1px] border px-0.5 py-px text-center font-latin text-[14px] leading-none font-bold ${active ? 'border-paper bg-seal text-paper' : 'border-[#b5a385] bg-[#f7efd8] text-ink'} group-hover:border-paper group-hover:bg-ink group-hover:text-paper`}>{roman}</span>
           <span aria-hidden="true" className={`pointer-events-none absolute bottom-7 ${x < 24 ? 'left-0' : 'left-1/2 -translate-x-1/2'} hidden w-max max-w-36 border border-rule bg-paper px-2 py-1 text-sm text-ink shadow-sm group-hover:block group-focus-visible:block`}>{title} · {status(id)}</span>
         </button>
       })}
@@ -299,7 +312,8 @@ export default function App() {
   const forward = () => {
     if (book === 2 && page === 2 && !data.sealed) {change({sealed:true}); return}
     if (!last) {goPage(page + 1); return}
-    change({finished: Math.max(data.finished, book+1), pages:replace(data.pages,book,0), ...(book === 0 && !data.picks.length ? {dealt:shuffleWords(data.memories)} : {})}); shelf()
+    setData(d => ({...d, finished: Math.max(d.finished, book+1), pages:replace(d.pages,book,0), ...(book === 0 && !d.picks.length ? {dealt:shuffleWords(d.memories)} : {})}))
+    shelf()
   }
   const shelfTarget = data.finished < 8 ? data.finished : data.lastBook >= 0 ? data.lastBook : 7
   const shelfButton = data.finished === 8 ? '이 책 다시 읽기' : data.visited[shelfTarget] ? '이어서 읽기' : data.finished ? '다음 책 꺼내기' : '첫 책 꺼내기'
