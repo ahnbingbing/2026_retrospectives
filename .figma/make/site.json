@@ -1,1 +1,10 @@
-{}
+{
+  "description": "A private guided journaling app for reflecting on 2026 and setting intentions for 2027, with prompts, value cards, a life graph, and shareable year-in-review cards.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
