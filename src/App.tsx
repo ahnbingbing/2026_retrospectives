@@ -60,52 +60,54 @@ function Paper({children, className = ''}: {children: ReactNode; className?: str
   return <section className={`relative rounded-md border border-rule bg-paper shadow-[0_9px_28px_#47351c16] ${className}`}><Corners/>{children}</section>
 }
 function Plank({className = ''}: {className?: string}) {
-  return <div aria-hidden="true" className={`relative z-10 h-[11px] border-t border-white bg-gradient-to-b from-[#fbf9f3] to-[#efebdf] shadow-[0_5px_7px_#56442d40] ${className}`}/>
+  return <div aria-hidden="true" className={`relative z-10 h-3 rounded-b-[2px] border-t-2 border-[#fffff9] bg-[linear-gradient(180deg,#fbf9f3_0%,#f5f2e8_36%,#efebdf_85%,#d6cebb_100%)] shadow-[0_3px_3px_#56442d32,0_10px_14px_-4px_#56442d55] ${className}`}/>
 }
 function Spine({id, state = 'display', onClick, pulling = false}: {id: number; state?: 'display' | 'locked' | 'current' | 'done'; onClick?: () => void; pulling?: boolean}) {
   const [roman, title, sub, color, text, , height] = books[id]
   const style = {'--spine': color, '--book-ink': text, '--book-height': `${height}px`, '--book-small': `${Math.round(height * .76)}px`, '--book-mini': `${Math.round(height * .64)}px`} as CSSProperties
   const inner = <><span className="absolute inset-x-[3px] top-0 h-[5px] border-b border-[#3c301f45] bg-[repeating-linear-gradient(0deg,#ded3b9_0px,#ded3b9_1px,#fff7e3_1px,#fff7e3_2px)] [transform:skewX(-21deg)]"/><span className="absolute inset-y-[5px] right-0 w-[4px] bg-black/20"/><span className="absolute inset-x-[5px] top-[13px] border-t border-current opacity-45"/><span className="absolute inset-x-[5px] top-[17px] border-t border-current opacity-25"/><span className="absolute inset-x-1 top-[22px] bottom-[33px] flex items-center justify-center gap-[3px] leading-none md:gap-2"><span className={`whitespace-nowrap font-title font-extrabold [writing-mode:vertical-rl] ${state === 'display' ? 'text-[12px] tracking-tight sm:text-[14px]' : 'text-[13px] tracking-[.06em] md:text-[16px]'}`}>{title}</span><span className={`${state === 'display' ? 'hidden' : 'hidden md:block'} whitespace-nowrap text-[12px] [writing-mode:vertical-rl]`}>{sub}</span></span><span className="absolute inset-x-[5px] bottom-[30px] border-t border-current opacity-45"/><span className="absolute inset-x-0 bottom-[6px] text-center font-latin text-[18px] font-bold leading-none md:text-[22px]">{roman}</span>{state === 'done' && <span className="absolute -top-2 right-2 h-8 w-2.5 bg-seal [clip-path:polygon(0_0,100%_0,100%_100%,50%_76%,0_100%)]"/>}</>
-  const base = `relative isolate min-w-0 shrink-0 rounded-t-[3px] border-x border-[#30251d32] bg-(--spine) text-(--book-ink) shadow-[inset_3px_0_3px_#ffffff28,2px_0_3px_#30251d25] transition-transform duration-300 motion-reduce:transform-none ${state === 'display' ? 'h-(--book-mini) w-[11.1%] sm:h-(--book-small)' : 'h-(--book-small) w-[clamp(44px,16%,88px)] md:h-(--book-height)'} ${pulling ? '-translate-y-16 scale-105' : state === 'current' ? '-translate-y-3 shadow-[2px_9px_8px_#30251d42] hover:-translate-y-5' : state === 'locked' ? 'saturate-[.58] brightness-[1.035] hover:-translate-y-1' : onClick ? 'hover:-translate-y-2' : ''}`
+  const base = `relative isolate min-w-0 shrink-0 rounded-t-[3px] border-x border-[#30251d46] bg-(--spine) bg-[linear-gradient(90deg,#0005_0%,#fff3_7%,transparent_17%,transparent_80%,#fff2_88%,#0005_100%),repeating-linear-gradient(0deg,#130d0a12_0px,transparent_1px,transparent_3px),repeating-linear-gradient(90deg,#fbf8ee12_0px,transparent_1px,transparent_3px)] text-(--book-ink) shadow-[inset_0_-4px_5px_#1d120f32,2px_2px_5px_#30251d40] transition-transform duration-300 motion-reduce:transform-none ${state === 'display' ? 'h-(--book-mini) w-[11.1%] sm:h-(--book-small)' : 'h-(--book-small) w-[clamp(44px,15%,87px)] md:h-(--book-height)'} ${pulling ? '-translate-y-16 scale-105' : state === 'current' ? '-translate-y-3 shadow-[2px_9px_8px_#30251d55] hover:-translate-y-5' : state === 'locked' ? 'saturate-[.68] brightness-[1.055] hover:-translate-y-1' : onClick ? 'hover:-translate-y-2' : ''}`
   return onClick ? <button style={style} className={base} onClick={onClick} aria-label={`${roman}권 ${title}${state === 'locked' ? ', 잠김' : state === 'done' ? ', 읽음' : ', 차례'}`}>{inner}</button> : <div style={style} className={base}>{inner}</div>
 }
 const decorative = ['#ac9b7b','#dad1b6','#9caa9f','#b98a75','#536962','#c2ab85','#a3a8ae','#c3b6a2','#91837f','#7c8991','#d0c4a0','#978d6d','#ac928b','#749087','#c9ad8b','#e0d9c6','#aa9cab','#8b7767']
 function Filler({index}: {index: number}) {
-  const h = 112 + (index * 31) % 89
-  return <div aria-hidden="true" className="relative h-(--mini) min-w-0 flex-1 rounded-t-[2px] border-x border-[#362c2330] bg-(--shade) shadow-[inset_2px_0_4px_#fbf8ee50,2px_0_3px_#30251d24] md:h-(--tall)" style={{'--shade': decorative[index % decorative.length], '--mini': `${Math.round(h * .74)}px`, '--tall': `${h}px`, flexGrow: 1 + index % 3 * .25} as CSSProperties}>
-    <span className="absolute inset-x-[2px] top-0 h-1 bg-[#f4e9cb9c]"/>{index % 3 !== 0 && <span className={`absolute inset-x-[2px] ${index % 3 === 1 ? 'top-[22%] h-[18%] border border-[#6c574d40] bg-[#fff4d78c]' : 'bottom-[15%] h-2 border-y border-[#4d3c3566] bg-[#eaddb684]'}`}/>}
+  const h = 140 + (index * 31) % 73
+  return <div aria-hidden="true" className="relative h-(--mini) min-w-0 flex-1 rounded-t-[2px] border-x border-[#362c234d] bg-(--shade) bg-[linear-gradient(90deg,#231a1944,transparent_18%,transparent_73%,#231a193b),repeating-linear-gradient(0deg,#f6eee01f_0px,transparent_1px,transparent_3px)] shadow-[inset_2px_0_4px_#fbf8ee35,2px_1px_4px_#30251d37] md:h-(--tall)" style={{'--shade': decorative[index % decorative.length], '--mini': `${Math.round(h * .74)}px`, '--tall': `${h}px`, flexGrow: [.65,1.3,1.8,.85,1.24][index % 5]} as CSSProperties}>
+    <span className="absolute inset-x-[2px] top-0 h-[5px] border-b border-[#6d5f4566] bg-[repeating-linear-gradient(0deg,#cbbb9b_0px,#cbbb9b_1px,#f9f0d8_1px,#f9f0d8_2px)] [transform:skewX(-18deg)]"/>{index % 3 !== 0 && <span className={`absolute inset-x-[2px] ${index % 3 === 1 ? 'top-[22%] h-[18%] border border-[#6c574d40] bg-[#fff4d78c]' : 'bottom-[15%] h-2 border-y border-[#4d3c3566] bg-[#eaddb684]'}`}/>}
   </div>
 }
 function Header({location, latin, progress, onHome}: {location: string; latin: string; progress: number; onHome: () => void}) {
   return <header className="relative z-10 border-b border-rule bg-wall"><div className="mx-auto flex min-h-[70px] max-w-[1280px] items-center justify-between gap-3 px-4 sm:px-10"><button onClick={onHome} className="flex min-h-11 items-center gap-2.5 text-left focus-visible:outline-seal"><span className="flex size-8 shrink-0 items-center justify-center rounded-[3px] border border-[#a98671] text-seal"><Icon name="book" size={17}/></span><span className="font-title text-[14px] font-extrabold sm:text-base">한 해의 앞뒤 <span className="ml-0.5 font-latin text-[17px] font-bold text-seal">2026</span></span></button><div className="flex items-center gap-2.5 text-right"><span className="hidden font-latin text-[18px] font-semibold italic text-soft sm:inline">{latin}</span><span className="hidden h-3 w-px bg-rule sm:inline"/><span className="text-sm font-medium text-soft">{location}</span></div></div><span aria-hidden="true" className="absolute bottom-[-1px] left-0 h-[2px] bg-seal transition-[width]" style={{width: `${progress}%`}}/></header>
 }
 const introItems = [
-  ['Part 1','혼자 보는 기록','열두 개의 질문에 단어로 답하고, 우연히 뽑힌 순서대로 엮어 한 해에 이름을 붙여요. 누구에게도 보여 주지 않아도 돼요.'],
-  ['Part 2','나누는 기록','좋았던 일과 아쉬웠던 일, 지금 중요한 가치, 인생 그래프, 2027년의 방향을 적어요.'],
-  ['Finis','카드 한 장','앞면에는 Part 2, 뒷면에는 Part 1이 담겨요. 다른 사람에게 보내는 파일에는 앞면만 들어가요.'],
+  ['Part 1','혼자 보는 기록'],
+  ['Part 2','나누는 기록'],
+  ['Finis','카드 한 장'],
 ]
 const privacy = '한 번에 끝내지 않아도 돼요. 적은 내용은 이 브라우저에만 저장되고 어디로도 보내지 않아요. 같은 기기와 같은 브라우저로 다시 열면 이어서 쓸 수 있어요.'
 function Intro({enter}: {enter: () => void}) {
-  return <main className="mx-auto w-full max-w-[1056px] px-4 pt-7 pb-10 sm:px-8 sm:pt-11">
-    <Paper className="overflow-hidden">
-      <div className="relative grid items-center gap-5 px-6 pt-7 pb-8 sm:px-10 lg:grid-cols-[1fr_1.02fr] lg:gap-8 lg:px-[54px] lg:pt-10 lg:pb-10">
-        <div className="order-2 lg:order-1"><div className="mb-2 flex items-center gap-2.5"><span className="font-latin text-[23px] leading-none font-semibold italic text-seal">Prologus</span><span className="h-px w-8 bg-gold"/></div>
-          <h1 className="font-title text-[clamp(27px,7.8vw,52px)] leading-[1.28] font-extrabold tracking-[-.065em]">한 해의 앞뒤 <span className="whitespace-nowrap font-latin text-[1.12em] font-semibold tracking-[-.05em] text-seal">2026</span></h1>
-          <p className="mt-4 max-w-[400px] break-keep text-base leading-[1.75] text-soft">2026년을 돌아보고 2027년의 방향을 적는 작은 기록실이에요. 서가에 꽂힌 책 여덟 권을 차례로 꺼내 읽으면서 한 해를 정리해요.</p>
-        </div>
-        <figure className="relative order-1 min-w-0 overflow-hidden rounded-[3px] border border-[#d6c9ae] bg-[#eee8d9] px-3 pt-3 pb-2.5 sm:px-5 lg:order-2">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_30%,#fff8e9_0%,transparent_72%)]"/>
-          <div aria-hidden="true" className="relative mx-auto flex items-center justify-center gap-3 font-latin text-[15px] font-semibold tracking-[.18em] text-soft"><span className="h-px w-6 bg-rule"/> BIBLIOTHECA <span className="h-px w-6 bg-rule"/></div>
-          <div aria-hidden="true" className="relative mt-2 flex items-end justify-center gap-px sm:gap-[2px]">{books.map((b, id) => <Spine key={b[0]} id={id}/>)}</div>
-          <Plank/><figcaption className="relative mt-2 text-center font-latin text-[14px] leading-none font-semibold italic text-soft">Anno MMXXVI · Vol. I–VIII</figcaption>
+  const [imageFailed, setImageFailed] = useState(false)
+  return <main className="mx-auto w-full max-w-[1096px] px-3 pt-4 pb-5 sm:px-8 sm:pt-9">
+    <div className="overflow-hidden rounded-md border border-rule bg-paper shadow-[0_12px_32px_#47351c20]">
+      <div className="grid md:grid-cols-[.9fr_1.1fr]">
+        <figure className="relative min-w-0 overflow-hidden bg-[#e6dfcd] md:order-2">
+          {imageFailed ? <div aria-label="흰 선반에 놓인 여덟 권의 책" role="img" className="flex aspect-[1.9] flex-col justify-end pb-5 md:aspect-auto md:h-full">
+            <div aria-hidden="true" className="flex items-end justify-center gap-px">{books.map((b, id) => <Spine key={b[0]} id={id}/>)}</div><Plank/>
+          </div> : <img width={1536} height={1024} src={`${import.meta.env.BASE_URL}prologus-shelf.webp`} alt="크림색 벽의 흰 선반에 나란히 선 여덟 권의 오래된 책" onError={() => setImageFailed(true)} fetchPriority="high" className="aspect-[1.93] w-full object-cover object-[50%_57%] md:absolute md:inset-0 md:h-full md:object-center"/>}
+          <figcaption className="absolute top-1.5 left-3 font-latin text-[14px] font-semibold italic text-ink md:top-3 md:left-5">Bibliotheca · Vol. I–VIII</figcaption>
         </figure>
+        <div className="relative px-5 pt-5 pb-5 min-[375px]:px-6 md:order-1 md:px-9 md:pt-11 md:pb-10 lg:px-12 lg:pt-[54px] lg:pb-12">
+          <div className="flex items-center gap-2.5"><span className="font-latin text-[20px] leading-none font-semibold italic text-seal md:text-[24px]">Prologus</span><span aria-hidden="true" className="h-px w-7 bg-gold"/></div>
+          <h1 className="mt-1 font-title text-[clamp(25px,7.5vw,43px)] leading-[1.24] font-extrabold tracking-[-.07em] lg:text-[49px]">한 해의 앞뒤 <span className="whitespace-nowrap font-latin text-[1.12em] font-semibold tracking-[-.05em] text-seal">2026</span></h1>
+          <p className="mt-2 max-w-[330px] break-keep text-[15px] leading-[1.65] text-soft md:mt-4 md:text-base">여덟 권의 책으로 2026년을 돌아보고, 2027년의 방향을 적어 보세요.</p>
+          <Button onClick={enter} kind="primary" className="mt-4 w-full min-h-12 justify-between px-4 sm:w-auto sm:min-w-[186px] md:mt-6">서가로 들어가기 <Icon name="arrow" size={17}/></Button>
+          <p className="mt-3 flex items-start gap-1.5 text-sm leading-snug text-soft md:mt-4"><span className="mt-0.5 text-seal"><Icon name="lock" size={14}/></span>기록은 이 브라우저에만 저장돼요.</p>
+        </div>
       </div>
-      <div className="mx-6 grid border-y border-rule sm:mx-10 sm:grid-cols-3 lg:mx-[54px]">
-        {introItems.map(([latin, title, body], i) => <div key={latin} className={`py-4 sm:px-5 sm:py-5 ${i ? 'border-t border-rule sm:border-t-0 sm:border-l' : 'sm:pl-0'} ${i === 2 ? 'sm:pr-0' : ''}`}><div className="flex items-baseline gap-2.5 sm:flex-wrap"><span className="font-latin text-[20px] leading-none font-semibold italic text-seal">{latin}</span><h2 className="font-title text-[17px] font-extrabold">{title}</h2></div><p className="mt-2 break-keep text-sm leading-[1.7] text-soft">{body}</p></div>)}
-      </div>
-      <div className="flex flex-col items-start gap-4 px-6 pt-5 pb-7 sm:px-10 md:flex-row md:items-center md:justify-between lg:px-[54px]"><p className="flex max-w-[520px] items-start gap-2.5 text-sm leading-[1.6] text-soft"><span className="mt-0.5 text-seal"><Icon name="lock" size={16}/></span><span>{privacy}</span></p><Button onClick={enter} kind="primary" className="w-full shrink-0 sm:w-auto sm:px-6">서가로 들어가기 <Icon name="arrow" size={16}/></Button></div>
-    </Paper>
-    <div aria-hidden="true" className="mt-6 flex items-center justify-center gap-3 text-soft"><Flourish className="text-[#9d8055]"/><span className="font-latin text-[15px] font-semibold tracking-[.16em]">ANNO MMXXVI</span><Flourish className="text-[#9d8055]"/></div>
+      <ol aria-label="기록 순서" className="grid grid-cols-3 divide-x divide-rule border-t border-rule bg-deep">
+        {introItems.map(([latin, title]) => <li key={latin} className="flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-2.5 text-center sm:flex-row sm:gap-2.5 sm:p-4"><span className="font-latin text-[17px] leading-none font-semibold italic text-seal sm:text-xl">{latin}</span><span className="font-title text-sm leading-tight font-extrabold break-keep sm:text-base">{title}</span></li>)}
+      </ol>
+    </div>
   </main>
 }
 const shelfRows = [
@@ -118,8 +120,8 @@ function Shelf({data, pulling, select, intro, notice}: {data: RecordData; pullin
     <Heading latin="Bibliotheca" title={data.finished === 0 && !data.visited[0] ? '2026년의 서가' : data.finished === 8 ? '2026년의 서가' : '다음 책을 꺼내 보세요'} help="제목이 적힌 책 여덟 권을 I권부터 차례로 꺼내 읽어요. 읽은 책은 언제든 다시 꺼낼 수 있어요."/>
     <div role="status" className={notice ? 'mt-4 border-l-2 border-seal bg-paper px-3 py-2 text-sm text-ink' : 'sr-only'}>{notice}</div>
     <div className="mt-5 space-y-8 sm:mt-7 sm:space-y-9">{shelfRows.map(([latin, label, row], shelf) => <section aria-label={label} key={latin}>
-      <h2 className="mb-3 flex items-baseline gap-2.5 border-b border-rule pb-2"><span className="font-latin text-[20px] leading-none font-semibold italic text-seal">{latin}</span><span className="text-sm font-medium text-soft">{label}</span></h2>
-      <div className="flex items-end gap-px px-1.5 pt-3 sm:gap-[3px] sm:px-4">{row.map((id, i) => id === null ? <Filler key={i} index={i + shelf * 12}/> : <Spine key={i} id={id} state={id < data.finished ? 'done' : id === data.finished ? 'current' : 'locked'} onClick={() => select(id)} pulling={pulling === id}/>)}</div><Plank/>
+      <h2 className="mb-1 flex items-baseline gap-2.5 pb-2"><span className="font-latin text-[20px] leading-none font-semibold italic text-seal">{latin}</span><span className="text-sm font-medium text-soft">{label}</span></h2>
+      <div className="flex items-end gap-px bg-[radial-gradient(ellipse_at_55%_100%,#86715229,transparent_69%)] px-1 pt-4 sm:gap-[2px] sm:px-3">{row.map((id, i) => id === null ? <Filler key={i} index={i + shelf * 12}/> : <Spine key={i} id={id} state={id < data.finished ? 'done' : id === data.finished ? 'current' : 'locked'} onClick={() => select(id)} pulling={pulling === id}/>)}</div><Plank/>
     </section>)}</div>
     <div className="mt-5"><Button kind="text" onClick={intro}>이 기록실 소개 다시 보기</Button></div>
   </main>
