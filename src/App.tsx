@@ -106,12 +106,17 @@ function Shelf({data, select, notice}: {data: RecordData; select: (id: number) =
   const [imageFailed, setImageFailed] = useState(false)
   const current = books[data.finished]
   const status = (id: number) => id < data.finished ? '읽음' : id === data.finished ? '차례' : '잠김'
-  return <main className="relative mx-auto w-[calc(100%_-_24px)] max-w-[clamp(288px,calc((100svh_-_142px)*.6667),486px)] pt-1 pb-2 sm:pt-3">
-    <div className="flex min-h-9 items-center justify-between gap-2 pb-1.5">
-      <h1 className="shrink-0 font-title text-sm font-extrabold sm:text-base">2026년의 서가</h1>
-      <p className="text-right text-sm leading-snug text-soft">{current ? `${current[0]}권 · ${current[1]}` : '여덟 권 모두 읽음'}</p>
-    </div>
-    <div role="status" className={notice ? 'pointer-events-none absolute inset-x-2 top-11 z-30 border border-rule bg-paper px-3 py-2 text-sm text-ink' : 'sr-only'}>{notice}</div>
+  const guide = current ? 'I권부터 숫자가 붙은 책을 차례로 눌러 보세요. 읽은 책은 다시 열 수 있어요.' : '숫자가 붙은 책을 누르면 읽은 기록을 다시 볼 수 있어요.'
+  return <main className="relative mx-auto mt-auto w-[calc(100%_-_24px)] max-w-[clamp(254px,calc((100svh_-_205px)*.6667),486px)] pt-3 pb-2 sm:pt-6 sm:pb-3">
+    <header className="mb-2.5">
+      <p className="font-latin text-[18px] leading-none font-semibold italic text-seal">Bibliotheca</p>
+      <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h1 className="font-title text-[23px] leading-tight font-extrabold tracking-tight sm:text-[27px]">2026년의 서가</h1>
+        <p className="text-sm leading-snug font-medium text-seal">{current ? `${current[0]}권 · ${current[1]}` : '여덟 권 모두 읽음'}</p>
+      </div>
+      <p aria-hidden={notice ? true : undefined} className={`mt-1.5 min-h-10 text-sm leading-[1.45] break-keep ${notice ? 'font-semibold text-seal' : 'text-soft'}`}>{notice || guide}</p>
+      <p role="status" className="sr-only">{notice}</p>
+    </header>
     {imageFailed ? <div className="border border-rule bg-paper p-3">
       <p className="mb-2 text-sm text-soft">서가 이미지를 불러오지 못했어요. 아래 목록에서 책을 열 수 있어요.</p>
       <ul className="divide-y divide-rule">{books.map(([roman, title], id) => <li key={roman}><button type="button" onClick={() => select(id)} className="flex min-h-11 w-full items-center justify-between gap-2 px-1 text-left text-sm"><span>{roman}권 · {title}</span><span className="shrink-0 text-soft">{status(id)}</span></button></li>)}</ul>
